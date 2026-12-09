@@ -15,7 +15,7 @@
 #include <vector>
 #include <string>
 
-typedef bool (RecCallback)(const float* data_out, int length);
+typedef bool (RecCallback)(const float* data_out_l, const float* data_out_r, int length);
 
 typedef bool (PlayCallback)(float* data_in, int length);
 

@@ -5,6 +5,7 @@
 #ifndef __UPDATING_RESOURCES_H_
 #define __UPDATING_RESOURCES_H_
  
+#define WIN32_LEAN_AND_MEAN
 //#include "stdafx.h"
 #include <vector>
 #include <windows.h>

@@ -32,9 +32,9 @@ HWND mainWnd;
 HINSTANCE mainInstance;
 
 #ifdef REC64BIT
-#define RECORDER_VERSION_STRING "v.0.9.4 64 bit"
+#define RECORDER_VERSION_STRING "v.1.0.0 64 bit"
 #else
-#define RECORDER_VERSION_STRING "v.0.9.4 32 bit"
+#define RECORDER_VERSION_STRING "v.1.0.0 32 bit"
 #endif
 
 const char* diskName = "PortableTapeRecorder";
@@ -1340,6 +1340,15 @@ void DeviceCheck()
 
 	allDevNames = gaudio->devices;
 	allDevRecNames = gaudio->recDevices;
+
+	if (curRecDevNum >= 0)
+		devRecName = allDevRecNames[curRecDevNum];
+	else
+		devRecName = "unidentified";
+	if (curDevNum >= 0)
+		devName = allDevNames[curDevNum];
+	else
+		devName = "unidentified";
 }
 
 void InitialDeviceCheck()
@@ -1367,6 +1376,16 @@ void InitialDeviceCheck()
 			break;
 		}
 	}
+
+	if (curRecDevNum >= 0)
+		devRecName = allDevRecNames[curRecDevNum];
+	else
+		devRecName = "unidentified";
+	if (curDevNum >= 0)
+		devName = allDevNames[curDevNum];
+	else
+		devName = "unidentified";
+
 }
 
 void ResetSavedDevices()
@@ -1398,6 +1417,7 @@ quitX = 473, quitY = 267,
 quitinfoX = 780, quitinfoY = 480,
 fillnoteX = 390, fillnoteY = 450,
 butmfxX = 20, butmfxY = 400,
+monitorX = 140, monitorY = 390,
 scrollbackX = 120, scrollbackY = 465,
 equalizerY = 255, eqCropLeft = 1, eqCropRight = 0,
 meterX = 850, meterY = 110, meterWidth = 36, meterHeight = 320, meterOffsetX = 3, meterOffsetY = 5,
@@ -1431,6 +1451,7 @@ quitInfoImage, quitInfoOverImage,
 fillnoteImage, fillnoteOverImage,
 mfxImage, mfxOverImage,
 mfx2Image, mfx2OverImage,
+monitorImage, monitorOverImage,
 scrollbackImage, scrollbackOverImage,
 hideImage, hideOverImage,
 infoButImage, infoButOverImage,
@@ -1486,6 +1507,13 @@ int back;
 int info;
 int settingsback;
 int statsback;
+int soloback;
+int rcal;
+int rcar;
+int mon;
+int monbut;
+int mondone[2];
+int monitor[2];
 int mfxmenu;
 int quit[2];
 int quitinfo[2];
@@ -2710,7 +2738,157 @@ void DrawMainScreen()
 		currentInputFrame -= 1;
 
 
+		static bool openmon = false;
 
+		if (DrawButton(monitor, monitorX, monitorY) || KeyTrig(DIK_F3))
+		{
+			openmon = true;
+			ChangeInputFrame(1);
+			RecStartMonitoring();
+		}
+
+		currentInputFrame += 1;
+
+		if (openmon)
+		{
+			int x, y;
+			x = (windowWidth - pictures[soloback].width) / 2;
+			y = (windowHeight - pictures[soloback].height) / 2;
+
+			ResetColor();
+			DrawPicture(soloback, x, y);
+			DrawPicture(rcal, x + 32, y + 64);
+			DrawPicture( RecorderIsTrueStereo() ? rcar : rcal, x + 192, y + 64);
+			DrawPicture(mon, x + 96, y + 64);
+			DrawPicture(mon, x + 256, y + 64);
+			static float reg1 = 1.0f, reg2 = 1.0f;
+			RecorderGetLevels(reg1, reg2);
+			float y1 = (1.0f - reg1) * 103.0f;
+			float y2 = (1.0f - reg2) * 103.0f;
+			DrawPicture(monbut, x + 96 + 38, y + 64 + y1);
+			DrawPicture(monbut, x + 256 + 38, y + 64 + y2);
+
+			SetColor(0, 255, 0, 255);
+			static int blinktime = 0;
+			blinktime += timeDt;
+			if (blinktime < 350)
+			{
+				DrawPicture(px1, x + 92 + 4, y + 21 + 4, 8, 8);
+			}
+			else
+				if (blinktime > 700)
+				{
+					blinktime = 0;
+				}
+			ResetColor();
+
+			float monl, monr;
+			RecorderGetMonitoringLevels(monl, monr);
+
+			float yy1, yy2;
+			yy1 = monl * 100.0f;
+			yy2 = monr * 100.0f;
+
+			SetColor(0, 255, 0, 255);
+			DrawPicture(px1, x + 96 + 8, y + 64 + 8 + 100.0f - yy1, 14, yy1);
+
+			DrawPicture(px1, x + 256 + 8, y + 64 + 8 + 100.0f - yy2, 14, yy2);
+
+
+			ResetColor();
+
+
+			static bool regulating1 = false;
+
+			static bool regulating2 = false;
+
+			if (MouseInBox_WH(x + 96 + 38, y + 64 + y1, 30, 17) && !regulating2)
+			{
+				if (MouseL())
+				{
+					regulating1 = true;
+				}
+				else
+				{
+					SetColor(255, 255, 255, 96.0f);
+					DrawPicture(px1, x + 96 + 38, y + 64 + y1, 30, 17);
+					ResetColor();
+				}
+				if (MouseDoubleClick())
+				{
+					reg1 = 0.77f;
+				}
+			}
+
+			if (regulating1)
+			{
+				float mid = 1.0f - fabs(reg1 * 2.0f - 1.0f);
+				SetColor((1.0f - reg1) * 255.0f * (1.0f - mid), 255.0f * reg1 * (1.0f - mid), mid * 255.0f, 96.0f);
+				if (!MouseL())
+					regulating1 = false;
+				reg1 -= MouseMoveY() / 240.0f;
+				if (reg1 < 0.0f)
+					reg1 = 0.0f;
+				if (reg1 > 1.0f)
+					reg1 = 1.0f;
+				DrawPicture(px1, x + 96 + 38 + 1, y + 64 + y1 + 1, 28, 15);
+				ResetColor();
+			}
+
+			if (MouseInBox_WH(x + 256 + 38, y + 64 + y2, 30, 17) && !regulating1)
+			{
+				if (MouseL())
+				{
+					regulating2 = true;
+				}
+				else
+				{
+					SetColor(255, 255, 255, 96.0f);
+					DrawPicture(px1, x + 256 + 38, y + 64 + y2, 30, 17);
+					ResetColor();
+				}
+				if (MouseDoubleClick())
+				{
+					reg2 = 0.77f;
+				}
+			}
+
+			if (regulating2)
+			{
+				float mid = 1.0f - fabs(reg2 * 2.0f - 1.0f);
+				SetColor((1.0f - reg2) * 255.0f * (1.0f - mid), 255.0f * reg2 * (1.0f - mid), mid * 255.0f, 96.0f);
+				if (!MouseL())
+					regulating2 = false;
+				reg2 -= MouseMoveY() / 240.0f;
+				if (reg2 < 0.0f)
+					reg2 = 0.0f;
+				if (reg2 > 1.0f)
+					reg2 = 1.0f;
+				DrawPicture(px1, x + 256 + 38 + 1, y + 64 + y2 + 1, 28, 15);
+				ResetColor();
+			}
+
+			RecorderSetLevels(reg1, reg2);
+
+			ResetColor();
+
+			std::string devicestring = devRecName;
+			devicestring.resize(64);
+			devicestring = "Current device:\n" + devicestring;
+			DrawText(font, x + 50, y + 200, x + 450, y + 235, D3DCOLOR_RGBA(0, 0, 0, 255), devicestring.c_str());
+
+			DrawText(font, x + 330, y + 65, x + 475, y + 85, D3DCOLOR_RGBA(0, 0, 0, 255), RecorderIsTrueStereo() ? "True stereo: yes" : "True stereo: no");
+
+			if (DrawButton(mondone, x+360, y+100) || KeyTrig(DIK_ESCAPE))
+			{
+				openmon = false;
+				ChangeInputFrame(0);
+				RecEndMonitoring();
+			}
+
+		}
+
+		currentInputFrame -= 1;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3405,7 +3583,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	DrawStartupScreen();
 
-	RecCleanTapes();
+	//RecCleanTapes();
 
 	//////////////////////////////////////////////////////////////////
 
@@ -3727,6 +3905,15 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 			remnoiseOverImage = temp->Attribute("onMouseOver");
 		}
 
+		if (strcmp(id, "monitor") == 0)
+		{
+			temp->Attribute("x", &monitorX);
+			temp->Attribute("y", &monitorY);
+			monitorImage = temp->Attribute("image");
+			monitorOverImage = temp->Attribute("onMouseOver");
+		}
+
+
 		temp = temp->NextSiblingElement("button");
 	}
 
@@ -4010,6 +4197,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	statsback = LoadPicture("images/statsback.png");
 
+	soloback = LoadPicture("images/soloback.png");
+	rcal = LoadPicture("images/rcal.png");
+	rcar = LoadPicture("images/rcar.png");
+	mon = LoadPicture("images/mon.png");
+	monbut = LoadPicture("images/monbut.png");
+	mondone[0] = LoadPicture("images/mondone.png");
+	mondone[1] = LoadPicture("images/mondone_over.png");
+
 	mfxmenu = LoadPicture("images/mfxmenu.png");
 
 	quit[0] = LoadPicture("images/" + quitImage);
@@ -4026,6 +4221,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	butmfx2[0] = LoadPicture("images/" + mfx2Image);
 	butmfx2[1] = LoadPicture("images/" + mfx2OverImage);
+
+	monitor[0] = LoadPicture("images/" + monitorImage);
+	monitor[1] = LoadPicture("images/" + monitorOverImage);
 
 	scrollback[0] = LoadPicture("images/" + scrollbackImage);
 	scrollback[1] = LoadPicture("images/" + scrollbackOverImage);

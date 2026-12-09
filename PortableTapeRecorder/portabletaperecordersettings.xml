@@ -15,6 +15,7 @@
 	<switch id="mfx" image1="but_mfxup.png" onMouseOver1="but_mfxup_over.png" x="20" y="390"
 		image2="but_mfxdown.png" onMouseOver2="but_mfxdown_over.png"  />
 
+	<button id="monitor" image="but_monitor.png" onMouseOver="but_monitor_over.png" x="140" y="390"/>
 
 	<switch id="normalize" image1="but_normalize.png" onMouseOver1="but_normalize_over.png" x="215" y="465"
 			image2="but_limit.png" onMouseOver2="but_limit_over.png"  />

@@ -124,7 +124,7 @@ bool BASSLibraryWrapper::Init(HWND myWnd, int basicdelayms)
 {
 	window = myWnd;
 
-	if (!BASS_Init(-1, 48000, BASS_DEVICE_MONO, myWnd, 0))
+	if (!BASS_Init(-1, 48000, 0, myWnd, 0))
 	{
 		WriteToLog("BASS Init failed.");
 		return false;
@@ -234,10 +234,40 @@ BOOL CALLBACK bass_record_proc(HRECORD handle,
 	DWORD length,
 	void* user)
 {
-	if (!gaudio->reccall((const float*)buffer, length / sizeof(float)))
+	if (!gaudio->reccall((const float*)buffer, 0, length / sizeof(float)))
 		return FALSE;
 	return TRUE;
 }
+
+// unpacking bass
+
+float bassbuffer_l[8192];
+float bassbuffer_r[8192];
+
+BOOL CALLBACK bass_record_proc_stereo(HRECORD handle,
+	const void* buffer,
+	DWORD length,
+	void* user)
+{
+	length /= sizeof(float);
+
+	if (length > 8192 * 2)
+		length = 8192 * 2;
+	
+	float* buf = (float*)buffer;
+
+	for (int i = 0; i < length; )
+	{
+		bassbuffer_l[i / 2] = buf[i];
+		bassbuffer_r[i / 2] = buf[i + 1];
+		i += 2;
+	}
+
+	if (!gaudio->reccall(bassbuffer_l, bassbuffer_r, length / 2))
+		return FALSE;
+	return TRUE;
+}
+
 
 DWORD CALLBACK bass_play_proc(HSTREAM handle,
 	void* buffer,
@@ -251,7 +281,16 @@ DWORD CALLBACK bass_play_proc(HSTREAM handle,
 
 bool BASSLibraryWrapper::Rec()
 {
-	record = BASS_RecordStart(RECSAMPLERATE, 1, BASS_SAMPLE_FLOAT, bass_record_proc, 0);
+	BASS_RECORDINFO info;
+	BASS_RecordGetInfo(&info);
+
+	int rec_channels = 1;
+	if (info.formats & WAVE_FORMAT_4S16)
+		rec_channels = 2;
+
+	// doesn't work in my version of the BASS library, intializing a stereo cycle.
+
+	record = BASS_RecordStart(RECSAMPLERATE, 2, BASS_SAMPLE_FLOAT, rec_channels == 2 ? bass_record_proc_stereo : bass_record_proc, 0);
 
 	if (record == 0)
 	{

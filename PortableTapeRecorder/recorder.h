@@ -486,6 +486,8 @@ void ComputeWaveform(Record& rec, int from, int to, int step, float& outplus, fl
 
 float ComputeRMS(Record& rec, int from, int to, int step = 1);
 
+float ComputeRMS_Helper(const float* buf, int from, int to, int step = 1);
+
 __inline float VolumeToDb(float volume)
 {
 	if (fabs(volume) < 0.00001f)
@@ -652,3 +654,15 @@ void RecorderApplyMFX();
 void RecAddToUndoList();
 
 void RecCleanTapes(int passes = 2);
+
+void RecStartMonitoring();
+
+void RecorderGetMonitoringLevels(float& l_rms, float& r_rms);
+
+void RecEndMonitoring();
+
+void RecorderSetLevels(float left, float right);
+
+void RecorderGetLevels(float& left, float& right);
+
+bool RecorderIsTrueStereo();

@@ -131,12 +131,21 @@ extern std::string exportartist;
 
 bool playloop = false;
 
+bool isMonitoring = false;
+bool isTrueStereo = false;
+float monLeft = 0.0f;
+float monRight = 0.0f;
+
 int recOrPlay= 0;
 
 bool noRecDevice = false;
 
 float recDeviceVolume = 0.0f;
 float recDeviceRecTime = 0.0;
+
+float volumeLeft = 0.77f;
+
+float volumeRight = 0.77f;
 
 float masterDevicePlayTime = 0.0f;
 
@@ -163,8 +172,35 @@ __inline float FixDeviceBit(float in)
 
 static int lastpushedsamples = 0;
 
-bool RecorderPushData(const float* buffer, int length)
+bool RecorderPushData(const float* buffer, const float* buffer_r, int length)
 {
+	if (isMonitoring)
+	{
+		monLeft = ComputeRMS_Helper(buffer, 0, length, 1);
+		if (buffer_r != 0)
+		{
+			monRight = ComputeRMS_Helper(buffer_r, 0, length, 1);
+			isTrueStereo = false;
+			for (int i = 0; i < length; ++i)
+			{
+				if (fabs(buffer[i] - buffer_r[i]) > 0.00009375f)
+				{
+					isTrueStereo = true;
+					break;
+				}
+			}
+			if (fabs(monLeft - monRight) > 0.00009375f) // 3/32000 might be the standard trick
+				isTrueStereo = true;
+		}
+		else
+		{
+			monRight = 0.0f;
+			isTrueStereo = false;
+		}
+
+		return true;
+	}
+
 	lastpushedsamples += length;
 
 	_m_prefetchrs(baserec.recbuf + baserec.bufpos);
@@ -175,6 +211,12 @@ bool RecorderPushData(const float* buffer, int length)
 
 	Record* prec = &baserec;//(Record*)user;
 	float* fbuf = (float*)buffer;
+	float* fbuf_r = fbuf;
+	if (buffer_r != 0)
+	{
+		_m_prefetchrs(buffer_r);
+		fbuf_r = (float*)buffer_r;
+	}
 
 	if (prec->breakrec == TRUE)
 	{
@@ -199,20 +241,20 @@ bool RecorderPushData(const float* buffer, int length)
 		int lenrest = length % 8;
 		int len8 = length - lenrest;
 
-		__m256 recVol_intr;
-		recVol_intr.m256_f32[0] = recDeviceVolume;
-		recVol_intr.m256_f32[1] = recDeviceVolume;
-		recVol_intr.m256_f32[2] = recDeviceVolume;
-		recVol_intr.m256_f32[3] = recDeviceVolume;
-		recVol_intr.m256_f32[4] = recDeviceVolume;
-		recVol_intr.m256_f32[5] = recDeviceVolume;
-		recVol_intr.m256_f32[6] = recDeviceVolume;
-		recVol_intr.m256_f32[7] = recDeviceVolume;
-
+		__m256 recVol_intr, voll_intr, volr_intr;
+		recVol_intr = _mm256_set1_ps(recDeviceVolume);
+		voll_intr = _mm256_set1_ps(volumeLeft);
+		volr_intr = _mm256_set1_ps(volumeRight);
 
 		for (int i = 0; i < len8; )
 		{
 			__m256 fvi_intr = _mm256_load_ps(fbuf + i);
+			__m256 fvi_r_intr = _mm256_load_ps(fbuf_r + i);
+
+			fvi_intr = _mm256_mul_ps(fvi_intr, voll_intr);
+			fvi_r_intr = _mm256_mul_ps(fvi_r_intr, volr_intr);
+
+			fvi_intr = _mm256_add_ps(fvi_intr, fvi_r_intr);
 
 			//float fvi = fbuf[i];
 
@@ -272,7 +314,7 @@ bool RecorderPushData(const float* buffer, int length)
 		}
 		for (int i = len8; i < length; ++i)
 		{
-			float fvi = fbuf[i];
+			float fvi = fbuf[i] * volumeLeft + fbuf_r[i] * volumeRight;
 			fvi = FixDeviceBit(fvi);
 			fvi *= recDeviceVolume;
 			CheckRecorderPeak(fvi);
@@ -1022,6 +1064,27 @@ float ComputeRMS(Record& rec, int from, int to, int step)
 	return sqrtf(meanofsquares);
 }
 
+float ComputeRMS_Helper(const float* buf, int from, int to, int step)
+{
+	if (from < 0)
+		from = 0;
+	if (to > RECBUFSTANDARDSIZE - 1)
+		to = RECBUFSTANDARDSIZE - 1;
+	if (from == to)
+	{
+		return 0.0;
+	}
+	double squaresum = 0;
+	for (unsigned i = from; i < to; i += step)
+	{
+		float v = abs(buf[i]);
+		squaresum += v * v;
+	}
+	double meanofsquares = squaresum / (double)((to - from) / step);
+	return sqrtf(meanofsquares);
+}
+
+
 void SaveRec(bool wavormp3)
 {
 	//_mkdir(getAppFileName("output/"));
@@ -1567,6 +1630,23 @@ void RecorderUpdate(float dt)
 	if (IsRecorderIdling())
 	{
 		RecCalculatePeak(baserec);
+	}
+
+	static float monitoringdt = 0.0f;
+
+	if (isMonitoring)
+	{
+		monitoringdt += dt;
+		if (monitoringdt > 100.0f)
+		{
+			gaudio->Stop();
+			gaudio->Rec();
+			monitoringdt = 0.0f;
+		}
+	}
+	else
+	{
+		monitoringdt = 0.0f;
 	}
 	//BASS_Update(100);
 }
@@ -2966,4 +3046,74 @@ void RecCleanTapes(int passes)
 		HelperCleanTape(getProgramFileName("tape.bin"));
 		HelperCleanTape(getProgramFileName("tape_polarized.bin"));
 	}
+}
+
+void RecStartMonitoring()
+{
+	if (isMonitoring)
+		return;
+
+	if (IsRecorderWriting())
+		StopRec(baserec);
+	if (IsRecorderPlaying())
+		StopPlayingRec();
+	if (IsRecorderRemastering())
+		StopRemaster();
+
+	isMonitoring = true;
+
+	monLeft = 0.0f;
+	monRight = 0.0f;
+
+	gaudio->Rec();
+}
+
+void RecorderGetMonitoringLevels(float& l_rms, float& r_rms)
+{
+	l_rms = VolumeToDb(monLeft * volumeLeft);
+	if (l_rms < -96.0f)
+		l_rms = -96.0f;
+	l_rms = 1.0 - fabs(l_rms) / 100.0f;
+	r_rms = VolumeToDb(monRight * volumeRight);
+	if (r_rms < -96.0f)
+		r_rms = -96.0f;
+	r_rms = 1.0 - fabs(r_rms) / 100.0f;
+
+}
+
+void RecEndMonitoring()
+{
+	if (!isMonitoring)
+		return;
+
+	gaudio->Stop();
+
+	isMonitoring = false;
+	monLeft = 0.0f;
+	monRight = 0.0f;
+}
+
+void RecorderGetLevels(float& l, float& r)
+{
+	l = volumeLeft;
+	r = volumeRight;
+}
+
+void RecorderSetLevels(float l, float r)
+{
+	if (l < 0.0f)
+		l = 0.0f;
+	if (l > 1.0f)
+		l = 1.0f;
+	if (r < 0.0f)
+		r = 0.0f;
+	if (r > 1.0f)
+		r = 1.0f;
+	volumeLeft = l;
+	volumeRight = r;
+}
+
+bool RecorderIsTrueStereo()
+{
+	return isTrueStereo;
 }

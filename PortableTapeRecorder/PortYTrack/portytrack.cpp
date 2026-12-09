@@ -27,6 +27,8 @@ bool isPlaying = false;
 bool isRecording = false;
 bool isRemastering = false;
 
+int rec_channels = 1;
+
 struct PortYTrackDevice
 {
     std::string devname;
@@ -48,6 +50,9 @@ long lastUpdatePos = 0;
 #define RECUPDATECHUNK 820
 
 float portytrackbuf[PLAYUPDATECHUNK * 2];
+
+float portytrackbuf_r[PLAYUPDATECHUNK * 2];
+
 
 float portytrackplaybuf[PLAYUPDATECHUNK * 2];
 
@@ -181,23 +186,51 @@ bool PortYTrackRec()
         return false;
     }
 
+    rec_channels = 1;
+
+    DSCCAPS caps;
+    caps.dwSize = sizeof(DSCCAPS);
+    hr = dcapture->GetCaps(&caps);
+    if ( hr == DS_OK )
+    {
+        if (caps.dwChannels > 1)
+            rec_channels = 2;
+    }
+
+    bool format_supported = false;
+    if (rec_channels == 1)
+    {
+        if (caps.dwFormats & WAVE_FORMAT_48M16)
+            format_supported = true;
+    }
+    else
+    if(rec_channels == 2)
+    {
+        if (caps.dwFormats & WAVE_FORMAT_48S16)
+            format_supported = true;
+    }
+
+    if (!format_supported)
+    {
+        MessageBoxA(gwnd, "Please set up your device in the 48kHz/15bit mode", "Error", MB_OK | MB_ICONERROR);
+    }
+
     DSCBUFFERDESC dBufferDesc;
 
     WAVEFORMATEX wfx;
     wfx.wFormatTag = WAVE_FORMAT_PCM;
-    wfx.nChannels = 1;
+    wfx.nChannels = rec_channels;
     wfx.nSamplesPerSec = 48000;
-    wfx.nAvgBytesPerSec = 96000;
+    wfx.nAvgBytesPerSec = 96000 * rec_channels;
     wfx.wBitsPerSample = 16;
-    wfx.nBlockAlign = 2;
+    wfx.nBlockAlign = 2 * rec_channels;
     wfx.cbSize = 0;
 
     dBufferDesc.dwSize = sizeof(DSCBUFFERDESC);
-    dBufferDesc.dwFlags = 0;
-    dBufferDesc.dwBufferBytes = 48000 * 250 * 2;
+    dBufferDesc.dwFlags = DSCBCAPS_WAVEMAPPED;
+    dBufferDesc.dwBufferBytes = 48000 * 250 * 2 * rec_channels;
     dBufferDesc.dwReserved = 0;
     dBufferDesc.lpwfxFormat = &wfx;
-    dBufferDesc.dwFXCount = 0;
     dBufferDesc.dwFXCount = 0;
     dBufferDesc.lpDSCFXDesc = NULL;
 
@@ -549,7 +582,7 @@ template<typename BufferInterface> bool RefreshRecFunc(BufferInterface* buffer)
         if (FAILED(hr))
             return false;
 
-        DWORD curPos = min(capturePos, readPos);
+        DWORD curPos = min(capturePos, readPos) / rec_channels;
         //if( capturePos - readPos )
 
     redowrite:
@@ -559,14 +592,14 @@ template<typename BufferInterface> bool RefreshRecFunc(BufferInterface* buffer)
         {
             LPVOID pAudio;
             DWORD pLen;
-            hr = buffer->Lock(lastRecPos, RECUPDATECHUNK, &pAudio, &pLen, 0, 0, 0);
+            hr = buffer->Lock(lastRecPos * rec_channels, RECUPDATECHUNK * rec_channels, &pAudio, &pLen, 0, 0, 0);
             if (FAILED(hr))
                 return false;
 
             // SEND TO THE APP
 
             int samplesNumber = 0;
-            samplesNumber = pLen / 2;
+            samplesNumber = pLen / (2 * rec_channels);
 
             //if (samplesNumber > 8192)
             //    samplesNumber = 8192;
@@ -575,7 +608,11 @@ template<typename BufferInterface> bool RefreshRecFunc(BufferInterface* buffer)
 
             for (int i = 0, j = 0; i < samplesNumber; ++i)
             {
-                portytrackbuf[i] = PortYInt16ToFloat(sv[i]);
+                portytrackbuf[i] = PortYInt16ToFloat(sv[j++]);
+                if (rec_channels == 2)
+                    portytrackbuf_r[i] = PortYInt16ToFloat(sv[j++]);
+                else
+                    portytrackbuf_r[i] = portytrackbuf[i];
                 //portytrackbuf[j++] = PortYInt16ToFloat(sv[i]);
             }
 
@@ -583,11 +620,11 @@ template<typename BufferInterface> bool RefreshRecFunc(BufferInterface* buffer)
             if (FAILED(hr))
                 return false;
 
-            reccall(portytrackbuf, samplesNumber);
+            reccall(portytrackbuf, portytrackbuf_r, samplesNumber);
 
             //////////////////
 
-            lastRecPos += pLen;
+            lastRecPos += pLen / rec_channels;
             if(pLen >= RECUPDATECHUNK)
                 goto redowrite;
         }
@@ -728,7 +765,7 @@ bool RefreshRemasterFunc(CaptureBufferInterface* captureBuffer, BufferInterface*
             if (FAILED(hr))
                 return false;
 
-            reccall(portytrackbuf, samplesNumber);
+            reccall(portytrackbuf, 0, samplesNumber);
 
             lastRecPos += pLen;
 

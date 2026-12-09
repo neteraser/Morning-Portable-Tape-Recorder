@@ -18,7 +18,7 @@ PORTYTRACKDLL bool PortYTrackRemaster();
 
 PORTYTRACKDLL bool PortYTrackStop();
 
-typedef bool (PortYTrackRecCallback)(const float* data_out, int length);
+typedef bool (PortYTrackRecCallback)(const float* data_out_l, const float* data_out_r, int length);
 
 typedef bool (PortYTrackPlayCallback)(float* data_in, int length);
 

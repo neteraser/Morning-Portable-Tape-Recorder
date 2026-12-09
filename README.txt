@@ -111,3 +111,13 @@ This version includes the simplest, most dishonest Digital Compressor MFX plugin
 Plus minor fixes and improvements. Particularly, now you can find the "Clean" button in the settings of the app, to clean your virtual HDD recording tapes.
 
 This app is now an official HDD eater in Microsoft Windows, which is authentic and granted for recording apps.
+
+v.1.0.0
+
+Version 1.0.0 is our first official recorder for:
+1. Contemporary USB microphone such as AudioTechnica AT2020USB.
+3. Contemporary USB soundcard such as M-Audio M-Track Solo.
+
+We're supporting stereo (input 1/2) recording starting from this version. Left and Right channels are mixed together and rendered in one HDD-emulated "tape" on the fly.
+
+It's finally possible to make a record with TWO microphones.
