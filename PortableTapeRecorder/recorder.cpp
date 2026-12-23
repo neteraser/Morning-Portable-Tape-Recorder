@@ -251,11 +251,6 @@ bool RecorderPushData(const float* buffer, const float* buffer_r, int length)
 			__m256 fvi_intr = _mm256_load_ps(fbuf + i);
 			__m256 fvi_r_intr = _mm256_load_ps(fbuf_r + i);
 
-			fvi_intr = _mm256_mul_ps(fvi_intr, voll_intr);
-			fvi_r_intr = _mm256_mul_ps(fvi_r_intr, volr_intr);
-
-			fvi_intr = _mm256_add_ps(fvi_intr, fvi_r_intr);
-
 			//float fvi = fbuf[i];
 
 			//
@@ -267,6 +262,20 @@ bool RecorderPushData(const float* buffer, const float* buffer_r, int length)
 			fvi_intr.m256_f32[5] = FixDeviceBit(fvi_intr.m256_f32[5]);
 			fvi_intr.m256_f32[6] = FixDeviceBit(fvi_intr.m256_f32[6]);
 			fvi_intr.m256_f32[7] = FixDeviceBit(fvi_intr.m256_f32[7]);
+
+			fvi_r_intr.m256_f32[0] = FixDeviceBit(fvi_r_intr.m256_f32[0]);
+			fvi_r_intr.m256_f32[1] = FixDeviceBit(fvi_r_intr.m256_f32[1]);
+			fvi_r_intr.m256_f32[2] = FixDeviceBit(fvi_r_intr.m256_f32[2]);
+			fvi_r_intr.m256_f32[3] = FixDeviceBit(fvi_r_intr.m256_f32[3]);
+			fvi_r_intr.m256_f32[4] = FixDeviceBit(fvi_r_intr.m256_f32[4]);
+			fvi_r_intr.m256_f32[5] = FixDeviceBit(fvi_r_intr.m256_f32[5]);
+			fvi_r_intr.m256_f32[6] = FixDeviceBit(fvi_r_intr.m256_f32[6]);
+			fvi_r_intr.m256_f32[7] = FixDeviceBit(fvi_r_intr.m256_f32[7]);
+
+			fvi_intr = _mm256_mul_ps(fvi_intr, voll_intr);
+			fvi_r_intr = _mm256_mul_ps(fvi_r_intr, volr_intr);
+
+			fvi_intr = _mm256_add_ps(fvi_intr, fvi_r_intr);
 
 			//if (recDeviceVolume < 1.0f)
 			//{
@@ -314,8 +323,8 @@ bool RecorderPushData(const float* buffer, const float* buffer_r, int length)
 		}
 		for (int i = len8; i < length; ++i)
 		{
-			float fvi = fbuf[i] * volumeLeft + fbuf_r[i] * volumeRight;
-			fvi = FixDeviceBit(fvi);
+			float fvi = FixDeviceBit(fbuf[i]) * volumeLeft + FixDeviceBit(fbuf_r[i]) * volumeRight;
+			//fvi = FixDeviceBit(fvi);
 			fvi *= recDeviceVolume;
 			CheckRecorderPeak(fvi);
 

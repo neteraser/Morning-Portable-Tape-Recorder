@@ -545,19 +545,27 @@ int LoadPicture(const char* image)
 {
 	IDirect3DTexture9* tx = 0;
 
-	D3DXCreateTextureFromFileEx(d3dd, image, D3DX_FROM_FILE, D3DX_FROM_FILE, 1, 0, 
+	HRESULT hr = D3DXCreateTextureFromFileEx(d3dd, image, D3DX_FROM_FILE, D3DX_FROM_FILE, 1, 0, 
 		D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, D3DX_FILTER_NONE,
 		D3DX_FILTER_NONE , 0x00000000, 0, 0, &tx);
 	
-	if(!tx)
+	if(FAILED(hr))
 	{
-		pictures[0].texture = 0;
-		pictures[0].width = 0;
-		pictures[0].height = 0;
+		if (RetrievePictureFromCode(image, pictures[picturesNumber]))
+		{
+			WriteToLog("Picture: %s retrieved from code", image);
+			return picturesNumber++;
+		}
+		else
+		{
+			pictures[0].texture = 0;
+			pictures[0].width = 0;
+			pictures[0].height = 0;
 
-		WriteToLog("Failed to load picture: %s", image);
+			WriteToLog("Failed to load picture: %s", image);
+			return 0;
 
-		return 0;
+		}
 	}
 
 	D3DSURFACE_DESC desc;
@@ -569,6 +577,8 @@ int LoadPicture(const char* image)
 
 	pictures[r].width = (float)desc.Width;
 	pictures[r].height = (float)desc.Height;
+
+	BakePictureToCode(pictures[r], image);
 
 	picturesNumber += 1;
 
@@ -4190,6 +4200,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	///////////////////////////////////////////////////////////////
 
 	back = LoadPicture("images/back.png");
+	//back = LoadPicture("images/back.png");
+
+	//back = picturesNumber++;
+	//RetrievePictureFromCode("images/back.png", pictures[back] );
+
+	//BakePictureToCode(pictures[back], "images/back.png");
 
 	info = LoadPicture("images/info.png");
 

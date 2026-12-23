@@ -57,6 +57,7 @@ void ApplyCurrentSettings();
 
 extern HWND mainWnd;
 extern HINSTANCE mainInstance;
+extern IDirect3DDevice9* d3dd;
 
 #include "morningfx.h"
 
