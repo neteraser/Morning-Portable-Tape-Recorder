@@ -166,6 +166,7 @@ struct compressionpeak_t
 {
 	int begin;
 	int end;
+	float peak;
 };
 
 std::vector<compressionpeak_t> peaks;
@@ -197,6 +198,18 @@ int DigitalCompressorMFX::ProcessEffect(float* buffer, int length, float mix)
 					if (peak.begin < i) // assert
 					{
 						peak.end = i;
+						float fmax = 0.0f;
+						int maxpos = 0;
+						for (int j = peak.begin; j < peak.end; ++j)
+						{
+							if (fabs(buffer[j]) > fmax)
+								maxpos = j;
+						}
+						peak.peak = (float)(maxpos - peak.begin) / (float)(peak.end - peak.begin);
+						if (peak.peak < 0.0f)
+							peak.peak = 0.0f;
+						if (peak.peak > 1.0f)
+							peak.peak = 1.0f;
 						peaks.push_back(peak);
 					}
 				}
@@ -212,16 +225,26 @@ int DigitalCompressorMFX::ProcessEffect(float* buffer, int length, float mix)
 				int len = peak.end - peak.begin;
 				float scale = (float)(peak.end - j) / (float)len;
 				float scale2 = 1.0f - fabs(scale * 2.0f - 1.0f);
+				float scale3 = peak.peak;
+				if (scale < scale3)
+					scale3 = scale3 / scale;
+				else
+					scale3 = 1.0f - (scale - scale3) / (1.0f - scale3);
+				if (scale3 < 0)
+					scale3 = 0.0f;
+				if (scale3 > 1.0f)
+					scale3 = 1.0f;
 				float fv = buffer[j] * (1.0f / recMax);
 				float limpeak = fabs(fv) - 0.66f;
 				//buffer[j] = scale2 * 0.5f;
+				float scalecom = (scale2 * 0.3f + scale3 * 0.7f);
 				if (fv > 0.0f)
 				{
-					buffer[j] = (0.66f + limpeak * scale2 * 0.5f ) * recMax;
+					buffer[j] = (0.66f + limpeak * scalecom *0.5f) * recMax;
 				}
 				else
 				{
-					buffer[j] = (- 0.66f - limpeak * scale2 * 0.5f) * recMax;
+					buffer[j] = (- 0.66f - limpeak * scalecom * 0.5f) * recMax;
 				}
 			}
 		}

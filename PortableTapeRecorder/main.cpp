@@ -50,7 +50,7 @@ float timeFps = 0;
 const int timeMaximumFps = 30; // rounds to 60
 
 int windowWidth = 900;
-int windowHeight = 360;
+int windowHeight = 550;
 int windowLeft = 0;
 int windowTop = 0;
 
@@ -1413,101 +1413,162 @@ int adcIntMaxNatural = 32500;
 	//////////////////////////////////////////////////////////////////
 
 int
-normalizeX = 215, normalizeY = 450,
-exportX = 215, exportY = 490,
-addriaaX = 375, addriaaY = 465,
-undoFXX = 375, undoFXY = 495,
-recX = 23, recY = 267,
-playX = 90, playY = 470,
-zoomX = 330, zoomY = 25,
-hideX = 456, hideY = 267,
-infobutX = 750, infobutY = 50,
-specbutX = 725, specbutY = 50,
-quitX = 473, quitY = 267,
-quitinfoX = 780, quitinfoY = 480,
-fillnoteX = 390, fillnoteY = 450,
-butmfxX = 20, butmfxY = 400,
-monitorX = 140, monitorY = 390,
-scrollbackX = 120, scrollbackY = 465,
-equalizerY = 255, eqCropLeft = 1, eqCropRight = 0,
-meterX = 850, meterY = 110, meterWidth = 36, meterHeight = 320, meterOffsetX = 3, meterOffsetY = 5,
-trackX = 25, trackY = 125, trackWidth = 750, trackHeight = 100,
-remasterX = 460, remasterY = 460,
-savescreenX = 380, savescreenY = 495,
-reverbX = 460, reverbY = 460,
-superfiX = 460, superfiY = 490,
-masterX = 460, masterY=500,
-fftnormX = 460, fftnormY = 520,
-liftupX = 720, liftupY = 465,
-invertX = 850, invertY = 500,
-applyX = 680, applyY = 18,
-cleanX = 480, cleanY = 18,
-settingsX = 350, settingsY = 25,
-loopX = 180, loopY = 480,
-onoffX = 400, onoffY = 10,
-regulatorX = 600, regulatorY = 465, regulatorDiameter = 60,
-waveformcolorX = 25, waveformcolorY = 110,
-bassX = 30, bassY = 480, portyX = 210, portyY = 480,
-delayslowX = 480, delayslowY = 480, delayfastX = 510, delayfastY = 480,
-cuttoX = 0, cuttoY = 0, cutoutX = 60, cutoutY = 0, muteX = 120, muteY = 0, autonoteX = 180, autonoteY = 0,
-capnoiseX = 60, remnoiseX= 180, capnoiseY = 20, remnoiseY = 20;
+//normalizeX = 215, normalizeY = 450,
+//exportX = 215, exportY = 490,
+//addriaaX = 375, addriaaY = 465,
+//undoFXX = 375, undoFXY = 495,
+//recX = 23, recY = 267,
+//playX = 90, playY = 470,
+//zoomX = 330, zoomY = 25,
+//hideX = 456, hideY = 267,
+//infobutX = 750, infobutY = 50,
+//specbutX = 725, specbutY = 50,
+//quitX = 473, quitY = 267,
+//quitinfoX = 780, quitinfoY = 480,
+//fillnoteX = 390, fillnoteY = 450,
+//butmfxX = 20, butmfxY = 400,
+//monitorX = 140, monitorY = 390,
+//scrollbackX = 120, scrollbackY = 465,
+equalizerY = 435, eqCropLeft = 1, eqCropRight = 0,
+meterX = 840, meterY = 100,
+meterWidth = 36, meterHeight = 320, meterOffsetX = 12, meterOffsetY = 12,
+trackX = 25, trackY = 250, trackWidth = 700, trackHeight = 100,
+//remasterX = 460, remasterY = 460,
+//savescreenX = 380, savescreenY = 495,
+//reverbX = 460, reverbY = 460,
+//superfiX = 460, superfiY = 490,
+//masterX = 460, masterY=500,
+//fftnormX = 460, fftnormY = 520,
+//liftupX = 720, liftupY = 465,
+//invertX = 850, invertY = 500,
+//applyX = 680, applyY = 18,
+//cleanX = 480, cleanY = 18,
+//settingsX = 350, settingsY = 25,
+//loopX = 180, loopY = 480,
+//onoffX = 400, onoffY = 10,
+regulatorX = 640, regulatorY = 465, regulatorDiameter = 60,
+waveformcolorX = 25, waveformcolorY = 110
+//bassX = 30, bassY = 480, portyX = 210, portyY = 480,
+//delayslowX = 480, delayslowY = 480, delayfastX = 510, delayfastY = 480
+//cuttoX = 0, cuttoY = 0, cutoutX = 60, cutoutY = 0, muteX = 120, muteY = 0, autonoteX = 180, autonoteY = 0,
+//capnoiseX = 60, remnoiseX= 180, capnoiseY = 20, remnoiseY = 20
+;
 
 double regulatorDefaultValue = 0.5;
 double regulatorCurrentValue = 0.5;
 
+#define DECLARE_BUTTON(button, image, overImage, x, y) \
+int button[2] = { 0, 0 };\
+std::string button##Image = image;\
+std::string button##OverImage = overImage;\
+int button##X = x; \
+int button##Y = y; 
+
+DECLARE_BUTTON(quit, "but_quit.png", "but_quit_over.png", 850, 50);
+DECLARE_BUTTON(quitinfo, "but_quitinfo.png", "but_quitinfo_over.png", 80, 480);
+DECLARE_BUTTON(fillnote, "but_fill.png", "but_fill_over.png", 390, 445);
+DECLARE_BUTTON(butmfx, "but_mfxup.png", "but_mfxup_over.png", 20, 390);
+DECLARE_BUTTON(butmfx2, "but_mfxdown.png", "but_mfxdown_over.png", 20, 390);
+DECLARE_BUTTON(monitor, "but_monitor.png", "but_monitor_over.png", 140, 390);
+DECLARE_BUTTON(scrollback, "but_scrollback.jpg", "but_scrollback_over.jpg", 165, 465);
+DECLARE_BUTTON(hide, "but_hide.png", "but_hide_over.png", 815, 50);
+DECLARE_BUTTON(infobut, "but_info.png", "but_info_over.png", 765, 50);
+DECLARE_BUTTON(specbut, "but_spec.png", "but_spec_over.png", 730, 50);
+DECLARE_BUTTON(normalize, "but_normalize.png", "but_normalize_over.png", 215, 465);
+DECLARE_BUTTON(limit, "but_limit.png", "but_limit_over.png", 215, 465);
+DECLARE_BUTTON(rec, "but_rec.png", "but_rec_over.png", 20, 470);
+DECLARE_BUTTON(stop, "but_stop.png", "but_stop_over.png", 20, 470);
+DECLARE_BUTTON(play, "but_play.png", "but_play_over.png", 90, 470);
+DECLARE_BUTTON(stopplay, "but_stopplay.png", "but_stopplay_over.png", 90, 470);
+DECLARE_BUTTON(zoomIn, "but_zoomin.png", "but_zoomin_over.png", 430, 25);
+DECLARE_BUTTON(zoomOut, "but_zoomout.png", "but_zoomout_over.png", 430, 25);
+DECLARE_BUTTON(zoomFull, "but_zoom3.png", "but_zoom3_over.png", 430, 25);
+DECLARE_BUTTON(exportWav, "but_exportwav.png", "but_exportwav_over.png", 215, 495);
+DECLARE_BUTTON(exportMp3, "but_exportmp3.png", "but_exportmp3_over.png", 215, 495);
+DECLARE_BUTTON(import, "but_import.png", "but_import_over.png", 215, 495);
+DECLARE_BUTTON(addriaa, "but_addriaa.png", "but_addriaa_over.png", 375, 465);
+DECLARE_BUTTON(undofx, "but_undofx.png", "but_undofx_over.png", 375, 495);
+DECLARE_BUTTON(remaster, "but_remaster.png", "but_remaster_over.png", 540, 465);
+DECLARE_BUTTON(remasterplaying, "but_remaster_playing.png", "but_remaster_playing_over.png", 540, 465);
+DECLARE_BUTTON(reverb, "but_reverb.png", "but_reverb_over.png", 720, 480);
+DECLARE_BUTTON(superfi, "but_superfi.png", "but_superfi_over.png", 720, 500);
+DECLARE_BUTTON(master, "but_render.png", "but_render_over.png", 720, 520);
+DECLARE_BUTTON(fftnorm, "but_fftnorm.png", "but_fftnorm_over.png", 720, 460);
+DECLARE_BUTTON(savescreen, "but_savescreen.png", "but_savescreen_over.png", 420, 495);
+DECLARE_BUTTON(liftup, "but_liftup.jpg", "but_liftup_over.jpg", 845, 455);
+DECLARE_BUTTON(invert, "but_invert.png", "but_invert_over.png", 840, 510);
+DECLARE_BUTTON(settings, "but_settings.png", "but_settings_over.png", 500, 25);
+DECLARE_BUTTON(apply, "but_apply.png", "but_apply_over.png", 680, 18);
+DECLARE_BUTTON(clean, "but_clean.png", "but_clean_over.png", 490, 18);
+DECLARE_BUTTON(loopOn, "but_loop_on.png", "but_loop_on_over.png", 165, 585);
+DECLARE_BUTTON(loopOff, "but_loop_off.png", "but_loop_off_over.png", 165, 585);
+DECLARE_BUTTON(buton, "but_on.png", "but_on_over.png", 380, 12);
+DECLARE_BUTTON(butoff, "but_off.png", "but_off_over.png", 380, 12);
+DECLARE_BUTTON(cutto, "selbut_cutto.jpg", "selbut_cutto_over.jpg", 0, 2);
+DECLARE_BUTTON(cutout, "selbut_cutout.jpg", "selbut_cutout_over.jpg", 62, 2);
+DECLARE_BUTTON(mute, "selbut_mute.jpg", "selbut_mute_over.jpg", 124, 2);
+DECLARE_BUTTON(autonote, "selbut_autonote.jpg", "selbut_autonote_over.jpg", 186, 2);
+DECLARE_BUTTON(capnoise, "selbut_capnoise.png", "selbut_capnoise_over.png", 62, 20);
+DECLARE_BUTTON(remnoise, "selbut_remnoise.png", "selbut_remnoise_over.png", 124, 20);
+DECLARE_BUTTON(bassLib, "but_lib_bass.png", "but_lib_bass_on.png", 70, 460);
+DECLARE_BUTTON(portyLib, "but_lib_portytrack.png", "but_lib_portytrack_on.png", 240, 460);
+DECLARE_BUTTON(delayFast, "but_delay_fast.png", "but_delay_fast_on.png",  560, 460);
+DECLARE_BUTTON(delaySlow, "but_delay_slow.png", "but_delay_slow_on.png", 690, 460);
+
 std::string
-quitImage, quitOverImage,
-quitInfoImage, quitInfoOverImage,
-fillnoteImage, fillnoteOverImage,
-mfxImage, mfxOverImage,
-mfx2Image, mfx2OverImage,
-monitorImage, monitorOverImage,
-scrollbackImage, scrollbackOverImage,
-hideImage, hideOverImage,
-infoButImage, infoButOverImage,
-specButImage, specButOverImage,
-normalizeImage, normalizeOverImage,
-limitImage, limitOverImage,
-recImage, recOverImage,
-stopImage, stopOverImage,
-playImage, playOverImage,
-stopplayImage, stopplayOverImage,
-zoomInImage, zoomInOverImage,
-zoomOutImage, zoomOutOverImage,
-zoomFullImage, zoomFullOverImage,
-exportImage, exportOverImage,
-exportMp3Image, exportMp3OverImage,
-importImage, importOverImage,
-addriaaImage, addriaaOverImage,
-undofxImage, undofxOverImage,
-remasterImage, remasterOverImage,
-reverbImage, reverbOverImage,
-superfiImage, superfiOverImage,
-masterImage, masterOverImage,
-fftnormImage, fftnormOverImage,
-savescreenImage, savescreenOverImage,
-liftUpImage, liftUpOverImage,
-invertImage, invertOverImage,
-remasterplayingImage, remasterplayingOverImage,
-meterImage,
-settingsImage, settingsOverImage,
-applyImage, applyOverImage,
-cleanImage, cleanOverImage,
-loopOnImage, loopOnOverImage,
-loopOffImage, loopOffOverImage,
-onImage, onOverImage,
-offImage, offOverImage,
-regulatorImage, regulatorPtrImage, regulatorPressImage,
-bassLibImage, bassLibImageOn,
-portyLibImage, portyLibImageOn,
-delaySlowImage, delaySlowImageOn,
-delayFastImage, delayFastImageOn,
-cutToImage, cutToOverImage,
-cutOutImage, cutOutOverImage,
-muteImage, muteOverImage,
-autoNoteImage, autoNoteOverImage,
-capnoiseImage, capnoiseOverImage,
-remnoiseImage, remnoiseOverImage;
+//quitImage, quitOverImage,
+//quitInfoImage, quitInfoOverImage,
+//fillnoteImage, fillnoteOverImage,
+//mfxImage, mfxOverImage,
+//mfx2Image, mfx2OverImage,
+//monitorImage, monitorOverImage,
+//scrollbackImage, scrollbackOverImage,
+//hideImage, hideOverImage,
+//infoButImage, infoButOverImage,
+//specButImage, specButOverImage,
+//normalizeImage, normalizeOverImage,
+//limitImage, limitOverImage,
+//recImage, recOverImage,
+//stopImage, stopOverImage,
+//playImage, playOverImage,
+//stopplayImage, stopplayOverImage,
+//zoomInImage, zoomInOverImage,
+//zoomOutImage, zoomOutOverImage,
+//zoomFullImage, zoomFullOverImage,
+//exportImage, exportOverImage,
+//exportMp3Image, exportMp3OverImage,
+//importImage, importOverImage,
+//addriaaImage, addriaaOverImage,
+//undofxImage, undofxOverImage,
+//remasterImage, remasterOverImage,
+//reverbImage, reverbOverImage,
+//superfiImage, superfiOverImage,
+//masterImage, masterOverImage,
+//fftnormImage, fftnormOverImage,
+//savescreenImage, savescreenOverImage,
+//liftUpImage, liftUpOverImage,
+//invertImage, invertOverImage,
+//remasterplayingImage, remasterplayingOverImage,
+meterImage = "meter.png",
+//settingsImage, settingsOverImage,
+//applyImage, applyOverImage,
+//cleanImage, cleanOverImage,
+//loopOnImage, loopOnOverImage,
+//loopOffImage, loopOffOverImage,
+//onImage, onOverImage,
+//offImage, offOverImage,
+regulatorImage = "regulator.png", regulatorPtrImage = "regulatorptr.png", regulatorPressImage = "regulator_press.png"
+//bassLibImage, bassLibImageOn,
+//portyLibImage, portyLibImageOn,
+//delaySlowImage, delaySlowImageOn,
+//delayFastImage, delayFastImageOn
+//cutToImage, cutToOverImage,
+//cutOutImage, cutOutOverImage,
+//muteImage, muteOverImage,
+//autoNoteImage, autoNoteOverImage,
+//capnoiseImage, capnoiseOverImage,
+//remnoiseImage, remnoiseOverImage
+;
 
 std::string exportartist = "Tape Recorder";
 
@@ -1523,62 +1584,62 @@ int rcar;
 int mon;
 int monbut;
 int mondone[2];
-int monitor[2];
+//int monitor[2];
 int mfxmenu;
-int quit[2];
-int quitinfo[2];
-int fillnote[2];
-int butmfx[2];
-int butmfx2[2];
-int scrollback[2];
-int hide[2];
-int infobut[2];
-int specbut[2];
-int normalize[2];
-int limit[2];
-int exportbut[2];
-int exportmp3but[2];
-int importbut[2];
-int addriaa[2];
-int undofx[2];
-int rec[2];
-int play[2];
-int stopplay[2];
-int zoomIn[2];
-int zoomOut[2];
-int zoomFull[2];
-int remaster[2];
-int remasterPlaying[2];
-int reverb[2];
-int superfi[2];
-int master[2];
-int fftnorm[2];
-int savescreen[2];
-int liftup[2];
-int invert[2];
-int cutto[2];
-int cutout[2];
-int mute[2];
-int autonote[2];
-int capnoise[2];
-int remnoise[2];
+//int quit[2];
+//int quitinfo[2];
+//int fillnote[2];
+//int butmfx[2];
+//int butmfx2[2];
+//int scrollback[2];
+//int hide[2];
+//int infobut[2];
+//int specbut[2];
+//int normalize[2];
+//int limit[2];
+//int exportbut[2];
+//int exportmp3but[2];
+//int importbut[2];
+//int addriaa[2];
+//int undofx[2];
+//int rec[2];
+//int play[2];
+//int stopplay[2];
+//int zoomIn[2];
+//int zoomOut[2];
+//int zoomFull[2];
+//int remaster[2];
+//int remasterPlaying[2];
+//int reverb[2];
+//int superfi[2];
+//int master[2];
+//int fftnorm[2];
+//int savescreen[2];
+//int liftup[2];
+//int invert[2];
+//int cutto[2];
+//int cutout[2];
+//int mute[2];
+//int autonote[2];
+//int capnoise[2];
+//int remnoise[2];
 int scissors;
 int meter;
-int stop[2];
-int settingsimg[2];
-int applyimg[2];
-int clean[2];
-int loopon[2];
-int loopoff[2];
-int onimg[2];
-int offimg[2];
+//int stop[2];
+//int settingsimg[2];
+//int applyimg[2];
+//int clean[2];
+//int loopon[2];
+//int loopoff[2];
+//int onimg[2];
+//int offimg[2];
 int regulatorimg, regulatorptrimg, regulatorpressimg;
 int arrowup;
 int arrowdown;
-int basslib[2];
-int portylib[2];
-int delayslow[2];
-int delayfast[2];
+//int basslib[2];
+//int portylib[2];
+//int delayslow[2];
+//int delayfast[2];
 int px1;
 
 
@@ -1702,7 +1763,7 @@ void DrawFrameChange()
 
 void DrawMainScreen()
 {
-	if (DrawButton(remastermode ? remaster : remasterPlaying, remasterX, remasterY))
+	if (DrawButton(remastermode ? remaster : remasterplaying, remasterX, remasterY))
 	{
 		if (remastermode != 0)
 		{
@@ -1721,7 +1782,7 @@ void DrawMainScreen()
 	static int zoomMode = 0;
 	int* zoomPic[3] = { zoomIn, zoomOut, zoomFull };
 
-	if (DrawButton(zoomPic[zoomMode], zoomX, zoomY))
+	if (DrawButton(zoomPic[zoomMode], zoomInX, zoomInY))
 	{
 		/*if (zoomInOrOut)
 		{
@@ -1818,7 +1879,7 @@ void DrawMainScreen()
 		canclick = false;
 	}
 
-	if (DrawButton(undofx, undoFXX, undoFXY, true, false, canclick))
+	if (DrawButton(undofx, undofxX, undofxY, true, false, canclick))
 	{
 		UndoFXFromRec();
 		normalize_mode = 1;
@@ -1838,7 +1899,7 @@ void DrawMainScreen()
 
 	if (RecorderIsTrackEmpty())
 	{
-		if (DrawButton(importbut, exportX, exportY, true, false, canclick))
+		if (DrawButton(import, exportWavX, exportWavY, true, false, canclick))
 		{
 			std::string openfile;
 			if (HelperGetOpenFileName(openfile))
@@ -1849,7 +1910,7 @@ void DrawMainScreen()
 	}
 	else
 	{
-		if (DrawButton(exportwavormp3 ? exportbut : exportmp3but, exportX, exportY, true, false, canclick))
+		if (DrawButton(exportwavormp3 ? exportWav : exportMp3, exportWavX, exportWavY, true, false, canclick))
 		{
 			SaveRec(exportwavormp3);
 			exportwavormp3 = !exportwavormp3;
@@ -1858,7 +1919,7 @@ void DrawMainScreen()
 
 	ResetColor();
 
-	if (DrawButton(settingsimg, settingsX, settingsY))
+	if (DrawButton(settings, settingsX, settingsY))
 	{
 		//spFrame = 2;
 		ChangeAppFrame(2);
@@ -2307,7 +2368,7 @@ void DrawMainScreen()
 		ResetColor();
 	
 		bool bloop = RecorderIsLooping();
-		if (DrawButton(bloop ? loopoff : loopon, loopX, loopY))
+		if (DrawButton(bloop ? loopOff : loopOn, loopOnX, loopOnY))
 		{
 			bloop = !bloop;
 			RecorderSetLoop(bloop);
@@ -2319,7 +2380,7 @@ void DrawMainScreen()
 			SetAlpha(128);
 
 		static bool rewriteOnOrOff = true;
-		if (DrawButton(rewriteOnOrOff ? onimg : offimg, onoffX, onoffY, true, false, canclick))
+		if (DrawButton(rewriteOnOrOff ? buton : butoff, butonX, butonY, true, false, canclick))
 		{
 			rewriteOnOrOff = !rewriteOnOrOff;
 			RecorderSetRewriteMode(rewriteOnOrOff);
@@ -3122,7 +3183,7 @@ void DrawSettingsScreen()
 
 	int librarynumber = GetCurrentAudioLibraryNumber();
 
-	if (DrawChecker(basslib, bassX, bassY, librarynumber == 1))
+	if (DrawChecker(bassLib, bassLibX, bassLibY, librarynumber == 1))
 	{
 #ifdef REC64BIT
 		MessageBoxA(mainWnd, "BASS Library is switched off in the 64bit version.", "Sorry!", MB_OK | MB_ICONINFORMATION);
@@ -3135,7 +3196,7 @@ void DrawSettingsScreen()
 #endif
 	}
 
-	if (DrawChecker(portylib, portyX, portyY, librarynumber == 0))
+	if (DrawChecker(portyLib, portyLibX, portyLibY, librarynumber == 0))
 	{
 		RefreshDeviceChoice();
 		librarynumber = 0;
@@ -3148,14 +3209,14 @@ void DrawSettingsScreen()
 
 	int delaymode = cursettings.delaymode;
 
-	if (DrawChecker(delayslow, delayslowX, delayslowY, delaymode == 1))
+	if (DrawChecker(delaySlow, delaySlowX, delaySlowY, delaymode == 1))
 	{
 		delaymode = 1;
 		RecorderSetStretchSamples(tapeSlowdownMode2Samples);
 		cursettings.delaymode = delaymode;
 	}
 
-	if (DrawChecker(delayfast, delayfastX, delayfastY, delaymode == 0))
+	if (DrawChecker(delayFast, delayFastX, delayFastY, delaymode == 0))
 	{
 		delaymode = 0;
 		RecorderSetStretchSamples(tapeSlowdownSamples);
@@ -3164,7 +3225,7 @@ void DrawSettingsScreen()
 
 	////////////////////////
 
-	if (DrawButton(applyimg, applyX, applyY) || KeyTrig(DIK_ESCAPE))
+	if (DrawButton(apply, applyX, applyY) || KeyTrig(DIK_ESCAPE))
 	{
 		//for (int i = 0; i < 16; ++i)
 		//{
@@ -3502,27 +3563,33 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	TiXmlDocument doc;
 
+	bool doloadsettings = true;
 	if ( ! doc.LoadFile("portabletaperecordersettings.xml") )
 	{
 		MessageBoxA(mainWnd, "Settings file [portabletaperecordersettings.xml] failed", "Sorry!", MB_ICONERROR | MB_OK);
-		return -1;
+		doloadsettings = false;
 	}
+	
+	TiXmlElement* elem = 0;
 
-	TiXmlElement* elem = doc.RootElement();
+	if (doloadsettings)
+	{
+		elem = doc.RootElement();
 
-	if ( ! elem->Attribute("w", &windowWidth) )
-		windowWidth = 900;
+		if (!elem->Attribute("w", &windowWidth))
+			windowWidth = 900;
 
-	if ( ! elem->Attribute("h", &windowHeight) )
-		windowHeight = 540;
+		if (!elem->Attribute("h", &windowHeight))
+			windowHeight = 550;
 
-	diskName = elem->Attribute("name");
-	if ( ! diskName ) 
-		diskName = "PortableTapeRecorder";
+		diskName = elem->Attribute("name");
+		if (!diskName)
+			diskName = "PortableTapeRecorder";
 
-	diskDesc = elem->Attribute("desc");
-	if ( ! diskDesc )
-		diskDesc = "Portable Tape Recorder";
+		diskDesc = elem->Attribute("desc");
+		if (!diskDesc)
+			diskDesc = "Portable Tape Recorder";
+	}
 
 
 	///////////////////////////////////////////////////////////////
@@ -3625,516 +3692,526 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	TiXmlElement* temp;
 
-	temp = elem->FirstChildElement("settings");
-	
-	while (temp)
+	if (doloadsettings)
 	{
+		temp = elem->FirstChildElement("settings");
 
-		const char* id = temp->Attribute("id");
-
-		if (!id)
-			break;
-
-		if (strcmp(id, "exporttags") == 0)
+		while (temp)
 		{
-			exportartist = temp->Attribute("artist");
+
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "exporttags") == 0)
+			{
+				exportartist = temp->Attribute("artist");
+			}
+
+
+			if (strcmp(id, "adcsetup") == 0)
+			{
+				temp->Attribute("tapeSlowdownSamples", &tapeSlowdownSamples);
+				temp->Attribute("tapeSlowdownMode2Samples", &tapeSlowdownMode2Samples);
+				if (tapeSlowdownSamples < 0)
+					tapeSlowdownSamples = 0;
+				if (tapeSlowdownSamples > 10)
+					tapeSlowdownSamples = 10;
+				if (tapeSlowdownMode2Samples < 0)
+					tapeSlowdownMode2Samples = 0;
+				if (tapeSlowdownMode2Samples > 10)
+					tapeSlowdownMode2Samples = 10;
+				temp->Attribute("adcIntMaxNatural", &adcIntMaxNatural);
+				if (adcIntMaxNatural == 0)
+					adcIntMaxNatural = 32500;
+			}
+
+			temp = temp->NextSiblingElement("settings");
 		}
-
-
-		if (strcmp(id, "adcsetup") == 0)
-		{
-			temp->Attribute("tapeSlowdownSamples", &tapeSlowdownSamples);
-			temp->Attribute("tapeSlowdownMode2Samples", &tapeSlowdownMode2Samples);
-			if (tapeSlowdownSamples < 0)
-				tapeSlowdownSamples = 0;
-			if (tapeSlowdownSamples > 10)
-				tapeSlowdownSamples = 10;
-			if (tapeSlowdownMode2Samples < 0)
-				tapeSlowdownMode2Samples = 0;
-			if (tapeSlowdownMode2Samples > 10)
-				tapeSlowdownMode2Samples = 10;
-			temp->Attribute("adcIntMaxNatural", &adcIntMaxNatural);
-			if (adcIntMaxNatural == 0)
-				adcIntMaxNatural = 32500;
-		}
-
-		temp = temp->NextSiblingElement("settings");
 	}
 
 	RecorderSetStretchSamples(tapeSlowdownSamples);
 
-	temp = elem->FirstChildElement("regulator");
-
-	while (temp)
+	if (doloadsettings)
 	{
+		temp = elem->FirstChildElement("regulator");
 
-		const char* id = temp->Attribute("id");
-
-		if (!id)
-			break;
-
-		if (strcmp(id, "RQ") == 0)
+		while (temp)
 		{
-			temp->Attribute("defaultvalue", &regulatorDefaultValue);
-			if (regulatorDefaultValue < 0.1)
-				regulatorDefaultValue = 0.1;
-			if (regulatorDefaultValue > 1.0)
-				regulatorDefaultValue = 1.0;
-			regulatorCurrentValue = regulatorDefaultValue;
-			temp->Attribute("x", &regulatorX);
-			temp->Attribute("y", &regulatorY);
-			temp->Attribute("diameter", &regulatorDiameter);
-			regulatorImage = temp->Attribute("image");
-			regulatorPressImage = temp->Attribute("onPress");
-			regulatorPtrImage = temp->Attribute("imagePtr");
+
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "RQ") == 0)
+			{
+				temp->Attribute("defaultvalue", &regulatorDefaultValue);
+				if (regulatorDefaultValue < 0.1)
+					regulatorDefaultValue = 0.1;
+				if (regulatorDefaultValue > 1.0)
+					regulatorDefaultValue = 1.0;
+				regulatorCurrentValue = regulatorDefaultValue;
+				temp->Attribute("x", &regulatorX);
+				temp->Attribute("y", &regulatorY);
+				temp->Attribute("diameter", &regulatorDiameter);
+				regulatorImage = temp->Attribute("image");
+				regulatorPressImage = temp->Attribute("onPress");
+				regulatorPtrImage = temp->Attribute("imagePtr");
+			}
+
+			temp = temp->NextSiblingElement("regulator");
 		}
 
-		temp = temp->NextSiblingElement("regulator");
 	}
 
 	regulatorCurrentValue = cursettings.rq;
 	if (regulatorCurrentValue == 0.0)
 		regulatorCurrentValue = regulatorDefaultValue;
 
-	temp = elem->FirstChildElement("button");
-
-	while ( temp )
+	if (doloadsettings)
 	{
-		const char* id = temp->Attribute("id");
+		temp = elem->FirstChildElement("button");
 
-		if ( ! id )
-			break;
-
-		if ( strcmp(id, "quit") == 0 )
+		while (temp)
 		{
-			temp->Attribute("x", &quitX );
-			temp->Attribute("y", &quitY );
-			quitImage = temp->Attribute("image");
-			quitOverImage = temp->Attribute("onMouseOver");
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "quit") == 0)
+			{
+				temp->Attribute("x", &quitX);
+				temp->Attribute("y", &quitY);
+				quitImage = temp->Attribute("image");
+				quitOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "quitinfo") == 0)
+			{
+				temp->Attribute("x", &quitinfoX);
+				temp->Attribute("y", &quitinfoY);
+				quitinfoImage = temp->Attribute("image");
+				quitinfoOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "fillnote") == 0)
+			{
+				temp->Attribute("x", &fillnoteX);
+				temp->Attribute("y", &fillnoteY);
+				fillnoteImage = temp->Attribute("image");
+				fillnoteOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "scrollback") == 0)
+			{
+				temp->Attribute("x", &scrollbackX);
+				temp->Attribute("y", &scrollbackY);
+				scrollbackImage = temp->Attribute("image");
+				scrollbackOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+
+
+			if (strcmp(id, "hide") == 0)
+			{
+				temp->Attribute("x", &hideX);
+				temp->Attribute("y", &hideY);
+				hideImage = temp->Attribute("image");
+				hideOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "info") == 0)
+			{
+				temp->Attribute("x", &infobutX);
+				temp->Attribute("y", &infobutY);
+				infobutImage = temp->Attribute("image");
+				infobutOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "spec") == 0)
+			{
+				temp->Attribute("x", &specbutX);
+				temp->Attribute("y", &specbutY);
+				specbutImage = temp->Attribute("image");
+				specbutOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+
+			if (strcmp(id, "addriaa") == 0)
+			{
+				temp->Attribute("x", &addriaaX);
+				temp->Attribute("y", &addriaaY);
+				addriaaImage = temp->Attribute("image");
+				addriaaOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "undofx") == 0)
+			{
+				temp->Attribute("x", &undofxX);
+				temp->Attribute("y", &undofxY);
+				undofxImage = temp->Attribute("image");
+				undofxOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "apply") == 0)
+			{
+				temp->Attribute("x", &applyX);
+				temp->Attribute("y", &applyY);
+				applyImage = temp->Attribute("image");
+				applyOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "clean") == 0)
+			{
+				temp->Attribute("x", &cleanX);
+				temp->Attribute("y", &cleanY);
+				cleanImage = temp->Attribute("image");
+				cleanOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			if (strcmp(id, "settings") == 0)
+			{
+				temp->Attribute("x", &settingsX);
+				temp->Attribute("y", &settingsY);
+				settingsImage = temp->Attribute("image");
+				settingsOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "reverb") == 0)
+			{
+				temp->Attribute("x", &reverbX);
+				temp->Attribute("y", &reverbY);
+				reverbImage = temp->Attribute("image");
+				reverbOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "superfi") == 0)
+			{
+				temp->Attribute("x", &superfiX);
+				temp->Attribute("y", &superfiY);
+				superfiImage = temp->Attribute("image");
+				superfiOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "master") == 0)
+			{
+				temp->Attribute("x", &masterX);
+				temp->Attribute("y", &masterY);
+				masterImage = temp->Attribute("image");
+				masterOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "fftnorm") == 0)
+			{
+				temp->Attribute("x", &fftnormX);
+				temp->Attribute("y", &fftnormY);
+				fftnormImage = temp->Attribute("image");
+				fftnormOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			if (strcmp(id, "savescreen") == 0)
+			{
+				temp->Attribute("x", &savescreenX);
+				temp->Attribute("y", &savescreenY);
+				savescreenImage = temp->Attribute("image");
+				savescreenOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			if (strcmp(id, "liftup") == 0)
+			{
+				temp->Attribute("x", &liftupX);
+				temp->Attribute("y", &liftupY);
+				liftupImage = temp->Attribute("image");
+				liftupOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "invert") == 0)
+			{
+				temp->Attribute("x", &invertX);
+				temp->Attribute("y", &invertY);
+				invertImage = temp->Attribute("image");
+				invertOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			if (strcmp(id, "cutto") == 0)
+			{
+				temp->Attribute("x", &cuttoX);
+				temp->Attribute("y", &cuttoY);
+				cuttoImage = temp->Attribute("image");
+				cuttoOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "cutout") == 0)
+			{
+				temp->Attribute("x", &cutoutX);
+				temp->Attribute("y", &cutoutY);
+				cutoutImage = temp->Attribute("image");
+				cutoutOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "mute") == 0)
+			{
+				temp->Attribute("x", &muteX);
+				temp->Attribute("y", &muteY);
+				muteImage = temp->Attribute("image");
+				muteOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "autonote") == 0)
+			{
+				temp->Attribute("x", &autonoteX);
+				temp->Attribute("y", &autonoteY);
+				autonoteImage = temp->Attribute("image");
+				autonoteOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			if (strcmp(id, "capnoise") == 0)
+			{
+				temp->Attribute("x", &capnoiseX);
+				temp->Attribute("y", &capnoiseY);
+				capnoiseImage = temp->Attribute("image");
+				capnoiseOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "remnoise") == 0)
+			{
+				temp->Attribute("x", &remnoiseX);
+				temp->Attribute("y", &remnoiseY);
+				remnoiseImage = temp->Attribute("image");
+				remnoiseOverImage = temp->Attribute("onMouseOver");
+			}
+
+			if (strcmp(id, "monitor") == 0)
+			{
+				temp->Attribute("x", &monitorX);
+				temp->Attribute("y", &monitorY);
+				monitorImage = temp->Attribute("image");
+				monitorOverImage = temp->Attribute("onMouseOver");
+			}
+
+
+			temp = temp->NextSiblingElement("button");
 		}
 
-		if (strcmp(id, "quitinfo") == 0)
+		temp = elem->FirstChildElement("switch");
+
+		while (temp)
 		{
-			temp->Attribute("x", &quitinfoX);
-			temp->Attribute("y", &quitinfoY);
-			quitInfoImage = temp->Attribute("image");
-			quitInfoOverImage = temp->Attribute("onMouseOver");
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "rec") == 0)
+			{
+				temp->Attribute("x", &recX);
+				temp->Attribute("y", &recY);
+				recImage = temp->Attribute("image1");
+				recOverImage = temp->Attribute("onMouseOver1");
+				stopImage = temp->Attribute("image2");
+				stopOverImage = temp->Attribute("onMouseOver2");
+			}
+
+			if (strcmp(id, "play") == 0)
+			{
+				temp->Attribute("x", &playX);
+				temp->Attribute("y", &playY);
+				playImage = temp->Attribute("image1");
+				playOverImage = temp->Attribute("onMouseOver1");
+				stopplayImage = temp->Attribute("image2");
+				stopplayOverImage = temp->Attribute("onMouseOver2");
+			}
+
+			if (strcmp(id, "zoom") == 0)
+			{
+				temp->Attribute("x", &zoomInX);
+				temp->Attribute("y", &zoomInY);
+				zoomInImage = temp->Attribute("image1");
+				zoomInOverImage = temp->Attribute("onMouseOver1");
+				zoomOutImage = temp->Attribute("image2");
+				zoomOutOverImage = temp->Attribute("onMouseOver2");
+				zoomFullImage = temp->Attribute("image3");
+				zoomFullOverImage = temp->Attribute("onMouseOver3");
+			}
+
+			if (strcmp(id, "remaster") == 0)
+			{
+				temp->Attribute("x", &remasterX);
+				temp->Attribute("y", &remasterY);
+				remasterImage = temp->Attribute("image1");
+				remasterOverImage = temp->Attribute("onMouseOver1");
+				remasterplayingImage = temp->Attribute("image2");
+				remasterplayingOverImage = temp->Attribute("onMouseOver2");
+			}
+
+			if (strcmp(id, "normalize") == 0)
+			{
+				temp->Attribute("x", &normalizeX);
+				temp->Attribute("y", &normalizeY);
+				normalizeImage = temp->Attribute("image1");
+				normalizeOverImage = temp->Attribute("onMouseOver1");
+				limitImage = temp->Attribute("image2");
+				limitOverImage = temp->Attribute("onMouseOver2");
+
+			}
+
+
+			if (strcmp(id, "loop") == 0)
+			{
+				temp->Attribute("x", &loopOnX);
+				temp->Attribute("y", &loopOnY);
+				loopOnImage = temp->Attribute("image1");
+				loopOnOverImage = temp->Attribute("onMouseOver1");
+				loopOffImage = temp->Attribute("image2");
+				loopOffOverImage = temp->Attribute("onMouseOver2");
+			}
+
+			if (strcmp(id, "export") == 0)
+			{
+				temp->Attribute("x", &exportWavX);
+				temp->Attribute("y", &exportWavY);
+				exportWavImage = temp->Attribute("image1");
+				exportWavOverImage = temp->Attribute("onMouseOver1");
+				exportMp3Image = temp->Attribute("image2");
+				exportMp3OverImage = temp->Attribute("onMouseOver2");
+				importImage = temp->Attribute("image3");
+				importOverImage = temp->Attribute("onMouseOver3");
+
+			}
+
+			if (strcmp(id, "onoff") == 0)
+			{
+				temp->Attribute("x", &butonX);
+				temp->Attribute("y", &butonY);
+				butonImage = temp->Attribute("image1");
+				butonOverImage = temp->Attribute("onMouseOver1");
+				butoffImage = temp->Attribute("image2");
+				butoffOverImage = temp->Attribute("onMouseOver2");
+			}
+
+			if (strcmp(id, "mfx") == 0)
+			{
+				temp->Attribute("x", &butmfxX);
+				temp->Attribute("y", &butmfxY);
+				butmfxImage = temp->Attribute("image1");
+				butmfxOverImage = temp->Attribute("onMouseOver1");
+				butmfx2Image = temp->Attribute("image2");
+				butmfx2OverImage = temp->Attribute("onMouseOver2");
+			}
+
+			temp = temp->NextSiblingElement("switch");
 		}
 
-		if (strcmp(id, "fillnote") == 0)
+		temp = elem->FirstChildElement("meter");
+
+		if (temp)
 		{
-			temp->Attribute("x", &fillnoteX);
-			temp->Attribute("y", &fillnoteY);
-			fillnoteImage = temp->Attribute("image");
-			fillnoteOverImage = temp->Attribute("onMouseOver");
+			temp->Attribute("x", &meterX);
+			temp->Attribute("y", &meterY);
+			temp->Attribute("w", &meterWidth);
+			temp->Attribute("h", &meterHeight);
+			temp->Attribute("offsetx", &meterOffsetX);
+			temp->Attribute("offsety", &meterOffsetY);
+
+			meterImage = temp->Attribute("image");
 		}
 
-		if (strcmp(id, "scrollback") == 0)
+		temp = elem->FirstChildElement("track");
+
+		if (temp)
 		{
-			temp->Attribute("x", &scrollbackX);
-			temp->Attribute("y", &scrollbackY);
-			scrollbackImage = temp->Attribute("image");
-			scrollbackOverImage = temp->Attribute("onMouseOver");
+			temp->Attribute("x", &trackX);
+			temp->Attribute("y", &trackY);
+			temp->Attribute("w", &trackWidth);
+			temp->Attribute("h", &trackHeight);
 		}
 
+		temp = elem->FirstChildElement("equalizer");
 
-
-
-		if ( strcmp(id, "hide") == 0 )
+		if (temp)
 		{
-			temp->Attribute("x", &hideX );
-			temp->Attribute("y", &hideY );
-			hideImage = temp->Attribute("image");
-			hideOverImage = temp->Attribute("onMouseOver");
+			temp->Attribute("y", &equalizerY);
+			temp->Attribute("cropLeft", &eqCropLeft);
+			temp->Attribute("cropRight", &eqCropRight);
 		}
 
-		if (strcmp(id, "info") == 0)
+		///////////////////////////////////////////////////////
+		// 
+		temp = elem->FirstChildElement("resources");
+
+		while (temp)
 		{
-			temp->Attribute("x", &infobutX);
-			temp->Attribute("y", &infobutY);
-			infoButImage = temp->Attribute("image");
-			infoButOverImage = temp->Attribute("onMouseOver");
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "beep") == 0)
+			{
+				beepSound = temp->Attribute("sound");
+			}
+
+			temp = temp->NextSiblingElement("resources");
 		}
 
-		if (strcmp(id, "spec") == 0)
-		{
-			temp->Attribute("x", &specbutX);
-			temp->Attribute("y", &specbutY);
-			specButImage = temp->Attribute("image");
-			specButOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-
-		if (strcmp(id, "addriaa") == 0)
-		{
-			temp->Attribute("x", &addriaaX);
-			temp->Attribute("y", &addriaaY);
-			addriaaImage = temp->Attribute("image");
-			addriaaOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "undofx") == 0)
-		{
-			temp->Attribute("x", &undoFXX);
-			temp->Attribute("y", &undoFXY);
-			undofxImage = temp->Attribute("image");
-			undofxOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "apply") == 0)
-		{
-			temp->Attribute("x", &applyX);
-			temp->Attribute("y", &applyY);
-			applyImage = temp->Attribute("image");
-			applyOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "clean") == 0)
-		{
-			temp->Attribute("x", &cleanX);
-			temp->Attribute("y", &cleanY);
-			cleanImage = temp->Attribute("image");
-			cleanOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		if (strcmp(id, "settings") == 0)
-		{
-			temp->Attribute("x", &settingsX);
-			temp->Attribute("y", &settingsY);
-			settingsImage = temp->Attribute("image");
-			settingsOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "reverb") == 0)
-		{
-			temp->Attribute("x", &reverbX);
-			temp->Attribute("y", &reverbY);
-			reverbImage = temp->Attribute("image");
-			reverbOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "superfi") == 0)
-		{
-			temp->Attribute("x", &superfiX);
-			temp->Attribute("y", &superfiY);
-			superfiImage = temp->Attribute("image");
-			superfiOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "master") == 0)
-		{
-			temp->Attribute("x", &masterX);
-			temp->Attribute("y", &masterY);
-			masterImage = temp->Attribute("image");
-			masterOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "fftnorm") == 0)
-		{
-			temp->Attribute("x", &fftnormX);
-			temp->Attribute("y", &fftnormY);
-			fftnormImage = temp->Attribute("image");
-			fftnormOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		if (strcmp(id, "savescreen") == 0)
-		{
-			temp->Attribute("x", &savescreenX);
-			temp->Attribute("y", &savescreenY);
-			savescreenImage = temp->Attribute("image");
-			savescreenOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		if (strcmp(id, "liftup") == 0)
-		{
-			temp->Attribute("x", &liftupX);
-			temp->Attribute("y", &liftupY);
-			liftUpImage = temp->Attribute("image");
-			liftUpOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "invert") == 0)
-		{
-			temp->Attribute("x", &invertX);
-			temp->Attribute("y", &invertY);
-			invertImage = temp->Attribute("image");
-			invertOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		if (strcmp(id, "cutto") == 0)
-		{
-			temp->Attribute("x", &cuttoX);
-			temp->Attribute("y", &cuttoY);
-			cutToImage = temp->Attribute("image");
-			cutToOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "cutout") == 0)
-		{
-			temp->Attribute("x", &cutoutX);
-			temp->Attribute("y", &cutoutY);
-			cutOutImage = temp->Attribute("image");
-			cutOutOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "mute") == 0)
-		{
-			temp->Attribute("x", &muteX);
-			temp->Attribute("y", &muteY);
-			muteImage = temp->Attribute("image");
-			muteOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "autonote") == 0)
-		{
-			temp->Attribute("x", &autonoteX);
-			temp->Attribute("y", &autonoteY);
-			autoNoteImage = temp->Attribute("image");
-			autoNoteOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		if (strcmp(id, "capnoise") == 0)
-		{
-			temp->Attribute("x", &capnoiseX);
-			temp->Attribute("y", &capnoiseY);
-			capnoiseImage = temp->Attribute("image");
-			capnoiseOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "remnoise") == 0)
-		{
-			temp->Attribute("x", &remnoiseX);
-			temp->Attribute("y", &remnoiseY);
-			remnoiseImage = temp->Attribute("image");
-			remnoiseOverImage = temp->Attribute("onMouseOver");
-		}
-
-		if (strcmp(id, "monitor") == 0)
-		{
-			temp->Attribute("x", &monitorX);
-			temp->Attribute("y", &monitorY);
-			monitorImage = temp->Attribute("image");
-			monitorOverImage = temp->Attribute("onMouseOver");
-		}
-
-
-		temp = temp->NextSiblingElement("button");
-	}
-
-	temp = elem->FirstChildElement("switch");
-
-	while(temp)
-	{
-		const char* id = temp->Attribute("id");
-
-		if( ! id )
-			break;
-
-		if ( strcmp( id, "rec") == 0 )
-		{
-			temp->Attribute("x", &recX);
-			temp->Attribute("y", &recY);
-			recImage = temp->Attribute("image1");
-			recOverImage = temp->Attribute("onMouseOver1");
-			stopImage = temp->Attribute("image2");
-			stopOverImage = temp->Attribute("onMouseOver2");
-		}
-
-		if (strcmp(id, "play") == 0)
-		{
-			temp->Attribute("x", &playX);
-			temp->Attribute("y", &playY);
-			playImage = temp->Attribute("image1");
-			playOverImage = temp->Attribute("onMouseOver1");
-			stopplayImage = temp->Attribute("image2");
-			stopplayOverImage = temp->Attribute("onMouseOver2");
-		}
-
-		if (strcmp(id, "zoom") == 0)
-		{
-			temp->Attribute("x", &zoomX);
-			temp->Attribute("y", &zoomY);
-			zoomInImage = temp->Attribute("image1");
-			zoomInOverImage = temp->Attribute("onMouseOver1");
-			zoomOutImage = temp->Attribute("image2");
-			zoomOutOverImage = temp->Attribute("onMouseOver2");
-			zoomFullImage = temp->Attribute("image3");
-			zoomFullOverImage = temp->Attribute("onMouseOver3");
-		}
-
-		if (strcmp(id, "remaster") == 0)
-		{
-			temp->Attribute("x", &remasterX);
-			temp->Attribute("y", &remasterY);
-			remasterImage = temp->Attribute("image1");
-			remasterOverImage = temp->Attribute("onMouseOver1");
-			remasterplayingImage = temp->Attribute("image2");
-			remasterplayingOverImage = temp->Attribute("onMouseOver2");
-		}
-
-		if (strcmp(id, "normalize") == 0)
-		{
-			temp->Attribute("x", &normalizeX);
-			temp->Attribute("y", &normalizeY);
-			normalizeImage = temp->Attribute("image1");
-			normalizeOverImage = temp->Attribute("onMouseOver1");
-			limitImage = temp->Attribute("image2");
-			limitOverImage = temp->Attribute("onMouseOver2");
-
-		}
-
-
-		if (strcmp(id, "loop") == 0)
-		{
-			temp->Attribute("x", &loopX);
-			temp->Attribute("y", &loopY);
-			loopOnImage = temp->Attribute("image1");
-			loopOnOverImage = temp->Attribute("onMouseOver1");
-			loopOffImage = temp->Attribute("image2");
-			loopOffOverImage = temp->Attribute("onMouseOver2");
-		}
-
-		if (strcmp(id, "export") == 0)
-		{
-			temp->Attribute("x", &exportX);
-			temp->Attribute("y", &exportY);
-			exportImage = temp->Attribute("image1");
-			exportOverImage = temp->Attribute("onMouseOver1");
-			exportMp3Image = temp->Attribute("image2");
-			exportMp3OverImage = temp->Attribute("onMouseOver2");
-			importImage = temp->Attribute("image3");
-			importOverImage = temp->Attribute("onMouseOver3");
-
-		}
-
-		if (strcmp(id, "onoff") == 0)
-		{
-			temp->Attribute("x", &onoffX);
-			temp->Attribute("y", &onoffY);
-			onImage = temp->Attribute("image1");
-			onOverImage = temp->Attribute("onMouseOver1");
-			offImage = temp->Attribute("image2");
-			offOverImage = temp->Attribute("onMouseOver2");
-		}
-
-		if (strcmp(id, "mfx") == 0)
-		{
-			temp->Attribute("x", &butmfxX);
-			temp->Attribute("y", &butmfxY);
-			mfxImage = temp->Attribute("image1");
-			mfxOverImage = temp->Attribute("onMouseOver1");
-			mfx2Image = temp->Attribute("image2");
-			mfx2OverImage = temp->Attribute("onMouseOver2");
-		}
-
-		temp = temp->NextSiblingElement("switch");
-	}
-
-	temp = elem->FirstChildElement("meter");
-
-	if (temp)
-	{
-		temp->Attribute("x", &meterX);
-		temp->Attribute("y", &meterY);
-		temp->Attribute("w", &meterWidth);
-		temp->Attribute("h", &meterHeight);
-		temp->Attribute("offsetx", &meterOffsetX);
-		temp->Attribute("offsety", &meterOffsetY);
-
-		meterImage = temp->Attribute("image");
-	}
-
-	temp = elem->FirstChildElement("track");
-
-	if (temp)
-	{
-		temp->Attribute("x", &trackX);
-		temp->Attribute("y", &trackY);
-		temp->Attribute("w", &trackWidth);
-		temp->Attribute("h", &trackHeight);
-	}
-
-	temp = elem->FirstChildElement("equalizer");
-
-	if ( temp )
-	{
-		temp->Attribute("y", &equalizerY);
-		temp->Attribute("cropLeft", &eqCropLeft);
-		temp->Attribute("cropRight", &eqCropRight);
-	}
-
-	///////////////////////////////////////////////////////
+		///////////////////////////////////////////////////////
 	// 
-	temp = elem->FirstChildElement("resources");
+		temp = elem->FirstChildElement("checker");
 
-	while (temp)
-	{
-		const char* id = temp->Attribute("id");
-
-		if (!id)
-			break;
-
-		if (strcmp(id, "beep") == 0)
+		while (temp)
 		{
-			beepSound = temp->Attribute("sound");
+			const char* id = temp->Attribute("id");
+
+			if (!id)
+				break;
+
+			if (strcmp(id, "basslib") == 0)
+			{
+				bassLibImage = temp->Attribute("image1");
+				bassLibOverImage = temp->Attribute("image2");
+				temp->Attribute("x", &bassLibX);
+				temp->Attribute("y", &bassLibY);
+			}
+
+			if (strcmp(id, "portytracklib") == 0)
+			{
+				portyLibImage = temp->Attribute("image1");
+				portyLibOverImage = temp->Attribute("image2");
+				temp->Attribute("x", &portyLibX);
+				temp->Attribute("y", &portyLibY);
+			}
+
+
+			if (strcmp(id, "delayslow") == 0)
+			{
+				delaySlowImage = temp->Attribute("image1");
+				delaySlowOverImage = temp->Attribute("image2");
+				temp->Attribute("x", &delaySlowX);
+				temp->Attribute("y", &delaySlowY);
+			}
+
+			if (strcmp(id, "delayfast") == 0)
+			{
+				delayFastImage = temp->Attribute("image1");
+				delayFastOverImage = temp->Attribute("image2");
+				temp->Attribute("x", &delayFastX);
+				temp->Attribute("y", &delayFastY);
+			}
+
+
+
+			temp = temp->NextSiblingElement("checker");
 		}
-
-		temp = temp->NextSiblingElement("resources");
-	}
-
-	///////////////////////////////////////////////////////
-// 
-	temp = elem->FirstChildElement("checker");
-
-	while (temp)
-	{
-		const char* id = temp->Attribute("id");
-
-		if (!id)
-			break;
-
-		if (strcmp(id, "basslib") == 0)
-		{
-			bassLibImage = temp->Attribute("image1");
-			bassLibImageOn = temp->Attribute("image2");
-			temp->Attribute("x", &bassX);
-			temp->Attribute("y", &bassY);
-		}
-
-		if (strcmp(id, "portytracklib") == 0)
-		{
-			portyLibImage = temp->Attribute("image1");
-			portyLibImageOn = temp->Attribute("image2");
-			temp->Attribute("x", &portyX);
-			temp->Attribute("y", &portyY);
-		}
-
-
-		if (strcmp(id, "delayslow") == 0)
-		{
-			delaySlowImage = temp->Attribute("image1");
-			delaySlowImageOn = temp->Attribute("image2");
-			temp->Attribute("x", &delayslowX);
-			temp->Attribute("y", &delayslowY);
-		}
-
-		if (strcmp(id, "delayfast") == 0)
-		{
-			delayFastImage = temp->Attribute("image1");
-			delayFastImageOn = temp->Attribute("image2");
-			temp->Attribute("x", &delayfastX);
-			temp->Attribute("y", &delayfastY);
-		}
-
-
-
-		temp = temp->NextSiblingElement("checker");
 	}
 
 	RecorderSetColoration(cursettings.coloration);
@@ -4142,59 +4219,63 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 
 	//////////////////////////////////////////////////////////////
 
-	temp = elem->FirstChildElement("icon");
-
-	if ( temp )
+	if (doloadsettings)
 	{
-		DeleteFile("PortableTapeRecorder.backup.exe");
+		temp = elem->FirstChildElement("icon");
 
-		//
-		std::string iconName;
-		iconName = temp->Attribute("image");
-
-		// current dir
-		char currentDir[256] = { 0 };
-
-    GetCurrentDirectory(256, currentDir);
-
-		// current exe
-		char currentExe[256] = { 0 };
-
-    GetModuleFileName(0, currentExe, 256);
-
-    std::string newExe;
-
-		newExe = currentDir;
-		newExe += "\\PortableTapeRecorder.backup.exe";
-    
-    MoveFile(currentExe, newExe.c_str());
-
-		CopyFile(newExe.c_str(), currentExe, FALSE); 
-
-		// code by ryadovoy
-		// http://forum.sources.ru/index.php?showtopic=129351
-
-		ResourceUpdater updater;
-		updater.SetExecutableFileName(currentExe);
-
-		std::string iconFileName; 
-		iconFileName = currentDir;
-		iconFileName += "/images/" + iconName;
-
-		updater.SetIconFileName(iconFileName.c_str());
-
-		LONG err = updater.UpdateResources();
-
-		if ( err ) 
+		if (temp)
 		{
-			FILE* log;
-			log = fopen("IconChangeError.txt", "w+");
-			fprintf(log, "Error code: %i\n", err);
-			fclose(log);
+			DeleteFile("PortableTapeRecorder.backup.exe");
+
+			//
+			std::string iconName;
+			iconName = temp->Attribute("image");
+
+			// current dir
+			char currentDir[256] = { 0 };
+
+			GetCurrentDirectory(256, currentDir);
+
+			// current exe
+			char currentExe[256] = { 0 };
+
+			GetModuleFileName(0, currentExe, 256);
+
+			std::string newExe;
+
+			newExe = currentDir;
+			newExe += "\\PortableTapeRecorder.backup.exe";
+
+			MoveFile(currentExe, newExe.c_str());
+
+			CopyFile(newExe.c_str(), currentExe, FALSE);
+
+			// code by ryadovoy
+			// http://forum.sources.ru/index.php?showtopic=129351
+
+			ResourceUpdater updater;
+			updater.SetExecutableFileName(currentExe);
+
+			std::string iconFileName;
+			iconFileName = currentDir;
+			iconFileName += "/images/" + iconName;
+
+			updater.SetIconFileName(iconFileName.c_str());
+
+			LONG err = updater.UpdateResources();
+
+			if (err)
+			{
+				FILE* log;
+				log = fopen("IconChangeError.txt", "w+");
+				fprintf(log, "Error code: %i\n", err);
+				fclose(log);
+			}
+
 		}
 
-	}
 
+	}
 	//////////////////////////////////////////////////////////////
 
 	///////////////////////////////////////////////////////////////
@@ -4226,17 +4307,17 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	quit[0] = LoadPicture("images/" + quitImage);
 	quit[1] = LoadPicture("images/" + quitOverImage);
 
-	quitinfo[0] = LoadPicture("images/" + quitInfoImage);
-	quitinfo[1] = LoadPicture("images/" + quitInfoOverImage);
+	quitinfo[0] = LoadPicture("images/" + quitinfoImage);
+	quitinfo[1] = LoadPicture("images/" + quitinfoOverImage);
 
 	fillnote[0] = LoadPicture("images/" + fillnoteImage);
 	fillnote[1] = LoadPicture("images/" + fillnoteOverImage);
 
-	butmfx[0] = LoadPicture("images/" + mfxImage);
-	butmfx[1] = LoadPicture("images/" + mfxOverImage);
+	butmfx[0] = LoadPicture("images/" + butmfxImage);
+	butmfx[1] = LoadPicture("images/" + butmfxOverImage);
 
-	butmfx2[0] = LoadPicture("images/" + mfx2Image);
-	butmfx2[1] = LoadPicture("images/" + mfx2OverImage);
+	butmfx2[0] = LoadPicture("images/" + butmfx2Image);
+	butmfx2[1] = LoadPicture("images/" + butmfx2OverImage);
 
 	monitor[0] = LoadPicture("images/" + monitorImage);
 	monitor[1] = LoadPicture("images/" + monitorOverImage);
@@ -4247,11 +4328,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	hide[0] = LoadPicture("images/" + hideImage);
 	hide[1] = LoadPicture("images/" + hideOverImage);
 
-	infobut[0] = LoadPicture("images/" + infoButImage);
-	infobut[1] = LoadPicture("images/" + infoButOverImage);
+	infobut[0] = LoadPicture("images/" + infobutImage);
+	infobut[1] = LoadPicture("images/" + infobutOverImage);
 
-	specbut[0] = LoadPicture("images/" + specButImage);
-	specbut[1] = LoadPicture("images/" + specButOverImage);
+	specbut[0] = LoadPicture("images/" + specbutImage);
+	specbut[1] = LoadPicture("images/" + specbutOverImage);
 
 
 	normalize[0] = LoadPicture("images/" + normalizeImage);
@@ -4260,14 +4341,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	limit[0] = LoadPicture("images/" + limitImage);
 	limit[1] = LoadPicture("images/" + limitOverImage);
 
-	exportbut[0] = LoadPicture("images/" + exportImage);
-	exportbut[1] = LoadPicture("images/" + exportOverImage);
+	exportWav[0] = LoadPicture("images/" + exportWavImage);
+	exportWav[1] = LoadPicture("images/" + exportWavOverImage);
 
-	exportmp3but[0] = LoadPicture("images/" + exportMp3Image);
-	exportmp3but[1] = LoadPicture("images/" + exportMp3OverImage);
+	exportMp3[0] = LoadPicture("images/" + exportMp3Image);
+	exportMp3[1] = LoadPicture("images/" + exportMp3OverImage);
 
-	importbut[0] = LoadPicture("images/" + importImage);
-	importbut[1] = LoadPicture("images/" + importOverImage);
+	import[0] = LoadPicture("images/" + importImage);
+	import[1] = LoadPicture("images/" + importOverImage);
 
 
 	addriaa[0] = LoadPicture("images/" + addriaaImage);
@@ -4297,8 +4378,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	remaster[0] = LoadPicture("images/" + remasterImage);
 	remaster[1] = LoadPicture("images/" + remasterOverImage);
 
-	remasterPlaying[0] = LoadPicture("images/" + remasterplayingImage);
-	remasterPlaying[1] = LoadPicture("images/" + remasterplayingOverImage);
+	remasterplaying[0] = LoadPicture("images/" + remasterplayingImage);
+	remasterplaying[1] = LoadPicture("images/" + remasterplayingOverImage);
 
 	meter = LoadPicture("images/" + meterImage);
 
@@ -4307,14 +4388,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	stop[0] = LoadPicture("images/" + stopImage);
 	stop[1] = LoadPicture("images/" + stopOverImage);
 
-	applyimg[0] = LoadPicture("images/" + applyImage);
-	applyimg[1] = LoadPicture("images/" + applyOverImage);
+	apply[0] = LoadPicture("images/" + applyImage);
+	apply[1] = LoadPicture("images/" + applyOverImage);
 
 	clean[0] = LoadPicture("images/" + cleanImage);
 	clean[1] = LoadPicture("images/" + cleanOverImage);
 
-	settingsimg[0] = LoadPicture("images/" + settingsImage);
-	settingsimg[1] = LoadPicture("images/" + settingsOverImage);
+	settings[0] = LoadPicture("images/" + settingsImage);
+	settings[1] = LoadPicture("images/" + settingsOverImage);
 
 	reverb[0] = LoadPicture("images/" + reverbImage);
 	reverb[1] = LoadPicture("images/" + reverbOverImage);
@@ -4331,23 +4412,23 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	savescreen[0] = LoadPicture("images/" + savescreenImage);
 	savescreen[1] = LoadPicture("images/" + savescreenOverImage);
 
-	liftup[0] = LoadPicture("images/" + liftUpImage);
-	liftup[1] = LoadPicture("images/" + liftUpOverImage);
+	liftup[0] = LoadPicture("images/" + liftupImage);
+	liftup[1] = LoadPicture("images/" + liftupOverImage);
 
 	invert[0] = LoadPicture("images/" + invertImage);
 	invert[1] = LoadPicture("images/" + invertOverImage);
 
-	cutto[0] = LoadPicture("images/" + cutToImage);
-	cutto[1] = LoadPicture("images/" + cutToOverImage);
+	cutto[0] = LoadPicture("images/" + cuttoImage);
+	cutto[1] = LoadPicture("images/" + cuttoOverImage);
 
-	cutout[0] = LoadPicture("images/" + cutOutImage);
-	cutout[1] = LoadPicture("images/" + cutOutOverImage);
+	cutout[0] = LoadPicture("images/" + cutoutImage);
+	cutout[1] = LoadPicture("images/" + cutoutOverImage);
 
 	mute[0] = LoadPicture("images/" + muteImage);
 	mute[1] = LoadPicture("images/" + muteOverImage);
 
-	autonote[0] = LoadPicture("images/" + autoNoteImage);
-	autonote[1] = LoadPicture("images/" + autoNoteOverImage);
+	autonote[0] = LoadPicture("images/" + autonoteImage);
+	autonote[1] = LoadPicture("images/" + autonoteOverImage);
 
 	capnoise[0] = LoadPicture("images/" + capnoiseImage);
 	capnoise[1] = LoadPicture("images/" + capnoiseOverImage);
@@ -4355,17 +4436,17 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	remnoise[0] = LoadPicture("images/" + remnoiseImage);
 	remnoise[1] = LoadPicture("images/" + remnoiseOverImage);
 
-	loopon[0] = LoadPicture("images/" + loopOnImage);
-	loopon[1] = LoadPicture("images/" + loopOnOverImage);
+	loopOn[0] = LoadPicture("images/" + loopOnImage);
+	loopOn[1] = LoadPicture("images/" + loopOnOverImage);
 
-	loopoff[0] = LoadPicture("images/" + loopOffImage);
-	loopoff[1] = LoadPicture("images/" + loopOffOverImage);
+	loopOff[0] = LoadPicture("images/" + loopOffImage);
+	loopOff[1] = LoadPicture("images/" + loopOffOverImage);
 
-	onimg[0] = LoadPicture("images/" + onImage);
-	onimg[1] = LoadPicture("images/" + onOverImage);
+	buton[0] = LoadPicture("images/" + butonImage);
+	buton[1] = LoadPicture("images/" + butonOverImage);
 
-	offimg[0] = LoadPicture("images/" + offImage);
-	offimg[1] = LoadPicture("images/" + offOverImage);
+	butoff[0] = LoadPicture("images/" + butoffImage);
+	butoff[1] = LoadPicture("images/" + butoffOverImage);
 
 	regulatorimg = LoadPicture("images/" + regulatorImage);
 	regulatorpressimg = LoadPicture("images/" + regulatorPressImage);
@@ -4374,22 +4455,22 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, char*, int)
 	arrowup = LoadPicture("images/arrowup.png");
 	arrowdown = LoadPicture("images/arrowdown.png");
 
-	basslib[0] = LoadPicture("images/" + bassLibImage);
-	basslib[1] = LoadPicture("images/" + bassLibImageOn);
+	bassLib[0] = LoadPicture("images/" + bassLibImage);
+	bassLib[1] = LoadPicture("images/" + bassLibOverImage);
 
-	portylib[0] = LoadPicture("images/" + portyLibImage);
-	portylib[1] = LoadPicture("images/" + portyLibImageOn);
+	portyLib[0] = LoadPicture("images/" + portyLibImage);
+	portyLib[1] = LoadPicture("images/" + portyLibOverImage);
 
-	delayslow[0] = LoadPicture("images/" + delaySlowImage);
-	delayslow[1] = LoadPicture("images/" + delaySlowImageOn);
+	delaySlow[0] = LoadPicture("images/" + delaySlowImage);
+	delaySlow[1] = LoadPicture("images/" + delaySlowOverImage);
 
-	delayfast[0] = LoadPicture("images/" + delayFastImage);
-	delayfast[1] = LoadPicture("images/" + delayFastImageOn);
+	delayFast[0] = LoadPicture("images/" + delayFastImage);
+	delayFast[1] = LoadPicture("images/" + delayFastOverImage);
 
 
 	px1 = LoadPicture("images/1px.png");
 
-	///////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////del//////
 	
 	DWORD bassSpectrumLength;
 
