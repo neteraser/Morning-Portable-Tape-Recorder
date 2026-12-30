@@ -121,3 +121,13 @@ Version 1.0.0 is our first official recorder for:
 We're supporting stereo (input 1/2) recording starting from this version. Left and Right channels are mixed together and rendered in one HDD-emulated "tape" on the fly.
 
 It's finally possible to make a record with TWO microphones.
+
+v.1.0.1 & v.1.0.2
+
+One audio feature, one reliability update.
+
+We have made a little more accurate separate L & R channels processing.
+
+Fixed the Compressor to add large amounts of compression without clipping.
+
+And now the user can kill the /images folder and xml settings from the distribution of the app, the app will load regularly anyway.
