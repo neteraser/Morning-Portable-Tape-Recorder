@@ -131,3 +131,7 @@ We have made a little more accurate separate L & R channels processing.
 Fixed the Compressor to add large amounts of compression without clipping.
 
 And now the user can kill the /images folder and xml settings from the distribution of the app, the app will load regularly anyway.
+
+v.1.0.3
+
+GOD BLESSED RELEASE! Bug fix, window focus fix, standard ntdll crash fix.

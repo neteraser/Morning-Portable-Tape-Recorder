@@ -32,9 +32,9 @@ HWND mainWnd;
 HINSTANCE mainInstance;
 
 #ifdef REC64BIT
-#define RECORDER_VERSION_STRING "v.1.0.1 64 bit"
+#define RECORDER_VERSION_STRING "v.1.0.3 64 bit"
 #else
-#define RECORDER_VERSION_STRING "v.1.0.1 32 bit"
+#define RECORDER_VERSION_STRING "v.1.0.3 32 bit"
 #endif
 
 const char* diskName = "PortableTapeRecorder";
@@ -1211,16 +1211,17 @@ LRESULT WINAPI ProccessWindow(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 
     break;
 
-  //case WM_SYSCOMMAND:
-  //  switch( wParam & 0xfff0 )  // (filter out reserved lower 4 bits:  see msdn remarks http://msdn.microsoft.com/en-us/library/ms646360(VS.85).aspx)
-  //  {
-  //  case SC_MINIMIZE:
-  //  case SC_CLOSE:  // redundant to WM_CLOSE, it appears
-  //    Minimize() ;
-  //    return 0 ;
-  //    break;
-  //  }
-  //  break;
+  case WM_SYSCOMMAND:
+	switch( wParam & 0xfff0 )  // (filter out reserved lower 4 bits:  see msdn remarks http://msdn.microsoft.com/en-us/library/ms646360(VS.85).aspx)
+	  {
+			case SC_MINIMIZE:
+			//case SC_CLOSE:  // redundant to WM_CLOSE, it appears
+			//Minimize() ;
+			//return 0 ;
+				ShowWindow(mainWnd, SW_MINIMIZE);
+			break;
+	  }
+	break;
 
   // Our user defined WM_TRAYICON message.
   // We made this message up, and we told
