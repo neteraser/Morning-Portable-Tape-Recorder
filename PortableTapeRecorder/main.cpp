@@ -32,9 +32,9 @@ HWND mainWnd;
 HINSTANCE mainInstance;
 
 #ifdef REC64BIT
-#define RECORDER_VERSION_STRING "v.1.0.3 64 bit"
+#define RECORDER_VERSION_STRING "v.1.0.4 64 bit"
 #else
-#define RECORDER_VERSION_STRING "v.1.0.3 32 bit"
+#define RECORDER_VERSION_STRING "v.1.0.4 32 bit"
 #endif
 
 const char* diskName = "PortableTapeRecorder";

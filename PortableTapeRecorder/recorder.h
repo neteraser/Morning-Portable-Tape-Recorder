@@ -127,11 +127,11 @@ __inline short FloatToInt16(float in)
 __inline short PackInt16ForWriting(short in)
 {
 	short out;
-	char bv[2];
-	bv[0] = (char)((in) >> 8);
-	bv[1] = (char)( ((in) << 8) >> 8);
+	unsigned char bv[2];
+	bv[0] = (unsigned char)((in) >> 8);
+	bv[1] = (unsigned char)( ((in) << 8) >> 8);
 
-	char signbit;
+	unsigned char signbit;
 	signbit = ( bv[0] & 0b10000000 ) >> 7;
 	bv[0] = bv[0] << 1;
 	bv[0] = bv[0] | signbit;
@@ -143,11 +143,11 @@ __inline short PackInt16ForWriting(short in)
 __inline short UnpackInt16ForReading(short in)
 {
 	short out;
-	char bv[2];
-	bv[0] = (char)((in) >> 8);
-	bv[1] = (char)(((in) << 8) >> 8);
+	unsigned char bv[2];
+	bv[0] = (unsigned char)((in) >> 8);
+	bv[1] = (unsigned char)(((in) << 8) >> 8);
 
-	char signbit;
+	unsigned char signbit;
 	signbit = bv[1] & 0b00000001;
 	signbit = signbit << 7;
 	bv[1] = bv[1] >> 1;

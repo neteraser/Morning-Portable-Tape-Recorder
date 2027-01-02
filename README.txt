@@ -135,3 +135,9 @@ And now the user can kill the /images folder and xml settings from the distribut
 v.1.0.3
 
 GOD BLESSED RELEASE! Bug fix, window focus fix, standard ntdll crash fix.
+
+v.1.0.4
+
+One more ntdll crash fix and the recorder's so called "Noise"/Precision error fix.
+
+This is a PERFECT app to make your guitar sketches.
